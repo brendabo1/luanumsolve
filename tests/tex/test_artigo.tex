@@ -1,6 +1,7 @@
 % Reproduz as listagens do artigo do TCC que executam o pacote (Listagem "Declaracao de dois
-% sistemas e uso dos resultados" e o estudo de caso "Analise de malhas") e confere os valores
-% citados no texto. Uso: sh run_tests.sh (compila em build/test).
+% sistemas e uso dos resultados" e as tres aplicacoes em engenharia: circuito de corrente
+% continua, circuito de corrente alternada e sistema massa-mola) e confere os valores citados no
+% texto. Uso: sh run_tests.sh (compila em build/test).
 % Escreve no log "ARTIGO-TESTS: N ok, M falhas" (run_tests.sh confere M = 0).
 \documentclass{article}
 \usepackage{amsmath}
@@ -48,6 +49,53 @@ $\fpeval{round(6*(\calcSolutionValue{malhas}{1}
 \checkeq{malhas i2 = 15/11}{\fpeval{round(11*\calcSolutionValue{malhas}{2},12)}}{15}
 \checkeq{potencia em R3}{\fpeval{round(6*(\calcSolutionValue{malhas}{1}
   -\calcSolutionValue{malhas}{2})^2, 3)}}{4.959}
+
+% ---- Resultados, Aplicacoes: circuito de corrente alternada (Listagem "Circuito de corrente
+% alternada com impedancias complexas", texto identico)
+\newcommand{\XL}{(2*pi*60*50e-3)}      % 50 mH
+\newcommand{\XC}{(1/(2*pi*60*200e-6))} % 200 uF
+\solveSystem{ca}{10 + i*(\XL - \XC), i*\XC;
+                 i*\XC, 20 - i*\XC}{127, 0}
+
+{\luanumsolveSetup{complex-format=polar, precision=4}
+As correntes são $\getSolutionList{ca}$ (em ampères).}
+A fonte fornece
+$\fpeval{round(127*\calcSolutionRe{ca}{1}, 1)}$ W.
+
+% Texto do artigo: XL = 18,85, XC = 13,26; I1 = 6,765 /-30,89 A, I2 = 3,739 /-87,34 A;
+% fator de potencia 0,858; 737,3 W = 457,7 W (R1) + 279,6 W (R2)
+\checkeq{ca codigo}{\getResultCode{ca}}{ok}
+\checkeq{ca XL}{\fpeval{round(2*pi*60*50e-3, 2)}}{18.85}
+\checkeq{ca XC}{\fpeval{round(1/(2*pi*60*200e-6), 2)}}{13.26}
+\checkeq{ca |I1|}{\fpeval{round(\calcSolutionAbs{ca}{1}, 3)}}{6.765}
+\checkeq{ca arg I1}{\fpeval{round(\calcSolutionArg{ca}{1}, 2)}}{-30.89}
+\checkeq{ca |I2|}{\fpeval{round(\calcSolutionAbs{ca}{2}, 3)}}{3.739}
+\checkeq{ca arg I2}{\fpeval{round(\calcSolutionArg{ca}{2}, 2)}}{-87.34}
+\checkeq{ca fator de potencia}{\fpeval{round(cosd(\calcSolutionArg{ca}{1}), 3)}}{0.858}
+\checkeq{ca potencia da fonte}{\fpeval{round(127*\calcSolutionRe{ca}{1}, 1)}}{737.3}
+\checkeq{ca potencia em R1}{\fpeval{round(10*\calcSolutionAbs{ca}{1}^2, 1)}}{457.7}
+\checkeq{ca potencia em R2}{\fpeval{round(20*\calcSolutionAbs{ca}{2}^2, 1)}}{279.6}
+
+% ---- Resultados, Aplicacoes: sistema massa-mola (Listagem "Sistema massa-mola resolvido pela
+% fatoracao de Cholesky", texto identico)
+\solveSystem[method=cholesky]{molas}
+  {5000, -2000, 0; -2000, 3000, -1000; 0, -1000, 1000}
+  {9.81*4, 9.81*3, 9.81*2}
+
+Os deslocamentos são $\getSolutionList{molas}$ (em metros).
+A mola 3 suporta $\fpeval{round(1000*
+  (\calcSolutionValue{molas}{3}
+  - \calcSolutionValue{molas}{2}), 2)}$ N.
+
+% Texto do artigo: u = 29,43 mm, 53,955 mm, 73,575 mm; 19,62 N na mola 3 (= m3 g); a mola 1
+% alonga (m1 + m2 + m3) g / k1 = 29,43 mm
+\checkeq{molas codigo}{\getResultCode{molas}}{ok}
+\checkeq{molas metodo}{\getMethodName{molas}}{Cholesky}
+\checkeq{molas u1 (mm)}{\fpeval{round(1000*\calcSolutionValue{molas}{1}, 3)}}{29.43}
+\checkeq{molas u2 (mm)}{\fpeval{round(1000*\calcSolutionValue{molas}{2}, 3)}}{53.955}
+\checkeq{molas u3 (mm)}{\fpeval{round(1000*\calcSolutionValue{molas}{3}, 3)}}{73.575}
+\checkeq{molas forca na mola 3}{\fpeval{round(1000*(\calcSolutionValue{molas}{3}
+  - \calcSolutionValue{molas}{2}), 2)}}{19.62}
 
 \typeout{ARTIGO-TESTS: \the\artok\space ok, \the\artfail\space falhas}
 \end{document}

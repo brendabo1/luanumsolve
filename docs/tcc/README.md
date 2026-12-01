@@ -40,14 +40,16 @@ geradas por `validation/report.py` e incluídas no artigo por `\input`: não dev
 | Coerência real × complexo (bit a bit) | CT-19, CT-27 | `tests/unit/test_properties.lua` | (texto) |
 | Classificação, determinante, inversa, Cholesky, frações, derivada automática e forma polar (Tab. XIV) | CT-31 a CT-37 | `validation/results/*.json` | `tabelas/tab_recursos.tex` |
 | Encadeamento de cálculos e valor indisponível | CT-21, CT-22 | `tests/tex/test_chaining.tex` | (texto) |
-| Estudo de caso: análise de malhas e potência em R₃ | CT-01 | `tests/tex/test_artigo.tex` | (texto) |
+| Aplicações em engenharia: circuito CC, circuito CA com impedâncias e sistema massa-mola | CT-01 | `tests/tex/test_artigo.tex` | (texto) |
 
 ## Listagens do artigo que executam o pacote
 
-As listagens "Declaração de dois sistemas e uso dos resultados" (Metodologia) e "Análise de malhas
-com reutilização do resultado" (Resultados) estão reproduzidas, com o mesmo texto, em
+As listagens "Declaração de dois sistemas e uso dos resultados" (Metodologia) e as três listagens
+das aplicações em engenharia (circuito de corrente contínua, circuito de corrente alternada e
+sistema massa-mola, nos Resultados) estão reproduzidas, com o mesmo texto, em
 [`../../tests/tex/test_artigo.tex`](../../tests/tex/test_artigo.tex), que confere os valores citados no
-artigo (por exemplo, x₁ guardado como 0,11111111111111116 e a potência de 4,959 W). O `run_tests.sh`
+artigo (por exemplo, x₁ guardado como 0,11111111111111116, a potência de 4,959 W, as correntes
+6,765∠−30,89° A e 3,739∠−87,34° A e os deslocamentos de 29,43, 53,955 e 73,575 mm). O `run_tests.sh`
 compila esse documento e falha se algum valor divergir.
 
 ## Ambiente da última execução

@@ -35,3 +35,4 @@ jobs:
           for f in build/test/*.log build/doc/*.log; do
             [ -f "$f" ] && { echo "== $f"; grep -a -n -A3 '^!' "$f" | head -40; }
           done
+          true

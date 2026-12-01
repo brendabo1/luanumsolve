@@ -107,7 +107,9 @@ do
   local A = random_matrix(n)
   local Bs = {}
   for k = 1, 4 do Bs[k] = matvec(A, ones(n)); Bs[k][1] = Bs[k][1] + k end
-  local g = D.gauss(A, Bs)
+  -- mesmas condicoes nos dois lados: com refine=auto o resultado dependeria do rcond da matriz
+  -- sorteada, e o math.random do Lua da numeros diferentes em cada sistema operacional
+  local g = D.gauss(A, Bs, {refine = "off"})
   local F = D.lu_factor(A)
   local many = D.lu_solve_many(F, Bs, {refine = "off"})
   local same = true

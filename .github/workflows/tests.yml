@@ -13,6 +13,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # O PDF nao e reproduzivel byte a byte (datas e tempos medidos nos exemplos), entao a
+      # conferencia e pelo historico: nenhum commit depois do ultimo PDF pode ter mudado src/.
+      - name: Manual em doc/ atualizado
+        run: |
+          pdf=doc/luanumsolve-doc.pdf
+          [ -f "$pdf" ] || { echo "Falta $pdf: rode sh build.sh e versione o PDF"; exit 1; }
+          last=$(git log -1 --format=%H -- "$pdf")
+          depois=$(git log --oneline "$last"..HEAD -- src)
+          if [ -n "$depois" ]; then
+            echo "src/ mudou depois do ultimo $pdf; rode sh build.sh e versione o PDF:"
+            echo "$depois"; exit 1
+          fi
 
       - name: TeX Live (apt)
         run: |

@@ -37,6 +37,8 @@ cp "$out"/*.sty "$out"/*.lua "$out"/luanumsolve-doc.tex "$doc"/ || exit 1
   run && makeindex -q luanumsolve-doc.idx && run && run
 ) || { echo "ERRO: o manual nao compilou; veja $doc/luanumsolve-doc.log"; exit 1; }
 cp "$doc/luanumsolve-doc.pdf" "$out"/ || exit 1
+# repositorio publico: o manual tambem fica versionado em doc/ (a pasta so existe la)
+if [ -d doc ]; then cp "$doc/luanumsolve-doc.pdf" doc/ || exit 1; fi
 
 cd dist || exit 1
 if command -v zip >/dev/null 2>&1; then

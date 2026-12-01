@@ -26,6 +26,8 @@ sh build.sh                                   # dist/luanumsolve/ e luanumsolve-
 
 Execute na raiz do repositório. Os testes TeX compilam em `build/test`, sobre uma cópia plana de
 `src/`, do mesmo modo que o usuário instala. `build/` e `dist/` são gerados e ficam fora do git.
+O manual compilado fica versionado em `doc/luanumsolve-doc.pdf`: o `build.sh` o atualiza, e um commit
+que muda `src/` deve levar o PDF novo junto (o CI falha se `src/` mudou depois do último PDF).
 
 ## Arquitetura
 

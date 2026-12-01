@@ -38,16 +38,18 @@ $x = \getSolution{s}$, $\kappa \approx \getSystemCond{s}$
 \solveEquation[interval={1,2}]{r}{x^2 - 2}
 ```
 
-The user manual (`luanumsolve-doc.pdf`) and messages are in Portuguese. License: LPPL 1.3c.
+The user manual ([`doc/luanumsolve-doc.pdf`](doc/luanumsolve-doc.pdf)) and messages are in Portuguese. License: LPPL 1.3c.
 Repository and issue tracker: <https://github.com/brendabo1/luanumsolve>.
 
 ## Documentação
 
-O manual do usuário é o **`luanumsolve-doc.pdf`**, incluído no pacote de distribuição. Ele traz
+O manual do usuário é o **[`doc/luanumsolve-doc.pdf`](doc/luanumsolve-doc.pdf)**, também incluído
+no pacote de distribuição. Ele traz
 instalação, sintaxe de todos os comandos e opções, como interpretar o diagnóstico (códigos,
 condicionamento, aviso de sensibilidade), um guia de escolha do método, exemplos de aplicação e
 solução de problemas. Os exemplos do manual são executados pelo próprio pacote ao compilá-lo.
-O fonte está em `src/doc/luanumsolve-doc.tex`; `sh build.sh` gera o PDF.
+O fonte está em `src/doc/luanumsolve-doc.tex`; `sh build.sh` gera o PDF e o atualiza em `doc/`
+(versione-o junto com qualquer mudança em `src/`: o CI confere).
 
 ## Requisitos
 
@@ -168,6 +170,7 @@ src/lua/     luanumsolve_bridge.lua             ponto de entrada: executa cada c
              luanumsolve_complex.lua            aritmética complexa e funções elementares
              luanumsolve_utils.lua              constantes, valores padrão, códigos, utilitários
 src/doc/     luanumsolve-doc.tex                manual do usuário (gera luanumsolve-doc.pdf)
+doc/         luanumsolve-doc.pdf                manual compilado (atualizado por build.sh)
 tests/unit/  test_*.lua                         testes de unidade e de propriedades
 tests/tex/   test_commands.tex                  integração: comandos e opções no LuaLaTeX
              test_chaining.tex                  integração: resultado de um cálculo como entrada de outro

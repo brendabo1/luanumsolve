@@ -1,0 +1,152 @@
+% Teste de fumaca da interface: todo comando publico do .sty e executado ao menos uma vez.
+% Uso: sh run_tests.sh (compila em build/test). Escreve no log "API-TESTS: N ok, M falhas"
+% (run_tests.sh confere M = 0). test_utils.lua falha se algum comando publico nao aparecer em
+% tests/tex/*.tex, para que um comando novo nao fique sem compilar em nenhum teste.
+\documentclass{article}
+\usepackage{luanumsolve}
+\luanumsolveSetup{warnings=false}
+\newcount\apiok \newcount\apifail
+% \checkeq{nome}{obtido (expandido)}{esperado}
+\newcommand{\checkeq}[3]{%
+  \edef\apigot{#2}\edef\apiwant{#3}%
+  \ifx\apigot\apiwant \global\advance\apiok 1
+  \else \global\advance\apifail 1 \typeout{API FALHOU: #1: obtido [\apigot] esperado [\apiwant]}\fi
+}
+% \checkprints{nome}{material}: compoe o material numa caixa; falha se ela ficar vazia
+\newcommand{\checkprints}[2]{%
+  \setbox0=\hbox{#2}%
+  \ifdim\wd0>0pt \global\advance\apiok 1
+  \else \global\advance\apifail 1 \typeout{API FALHOU: #1: nada impresso}\fi
+}
+\begin{document}
+
+% ---- sistema direto com indicadores
+\solveSystem{g}{2,1;1,3}{3,5}
+\checkeq{nome}{\getMethodName{g}}{Gauss}
+\checkeq{dimensao}{\getSystemDimension{g}}{2}
+\checkeq{classe}{\getSystemClass{g}}{determinado}
+\checkeq{posto aumentado}{\getSystemRankAug{g}}{2}
+\checkeq{variaveis livres}{\getSystemFreeVariables{g}}{0}
+\checkeq{posto exato}{\getSystemRankExact{g}}{Sim}
+\checkeq{det exato}{\getSystemDetExact{g}}{Sim}
+\checkeq{det cru}{\calcSystemDet{g}}{5}
+\checkeq{trocas}{\getMethodSwaps{g}}{0}
+\checkeq{passos de refino}{\getMethodRefineSteps{g}}{0}
+\checkprints{det exibido}{$\getSystemDet{g}$}
+\checkprints{cond}{$\getSystemCond{g}$}
+\checkprints{crescimento}{$\getMethodGrowth{g}$}
+\checkprints{residuo}{$\getMethodResidual{g}$}
+\checkprints{erro retroativo}{$\getMethodBackwardError{g}$}
+\checkprints{tempo}{$\getMethodTime{g}$}
+\checkprints{tempo de preparo}{$\getMethodSetupTime{g}$}
+\checkprints{tempo total}{$\getMethodTotalTime{g}$}
+\checkprints{memoria}{$\getMethodMemory{g}$}
+\checkprints{memoria retida}{$\getMethodRetainedMemory{g}$}
+\checkprints{pico de memoria}{$\getMethodSampledPeakMemory{g}$}
+\checkprints{tabela de metricas}{\parbox{10cm}{\getResultTable{g}}}
+
+% ---- erro contra a referencia
+\solveSystem[method=lu, reference={0.8,1.4}]{gr}{2,1;1,3}{3,5}
+\checkprints{erro absoluto}{$\getMethodAbsoluteError{gr}$}
+\checkprints{erro relativo}{$\getMethodRelativeError{gr}$}
+
+% ---- iterativo: estrutura e taxas
+\solveSystem[method=jacobi, tolerance=1e-12, max-iterations=200]{j}{4,1,0;1,4,1;0,1,4}{5,6,5}
+\checkeq{jacobi converge}{\getResultCode{j}}{ok}
+\checkeq{nnz}{\getSystemNNZ{j}}{7}
+\checkeq{dominancia}{\getSystemDominance{j}}{Sim}
+\checkprints{densidade}{$\getSystemDensity{j}$}
+\checkprints{rho}{$\getMethodRho{j}$}
+\checkprints{rho jacobi}{$\getMethodRhoJacobi{j}$}
+
+% ---- sistema preparado reaproveitado pela LU e pelo SOR
+\prepareSystem{ps}{4,1,0;1,4,1;0,1,4}{5,6,5}
+\solvePreparedSystem[method=lu]{p1}{ps}
+\solvePreparedSystem[method=lu]{p2}{ps}
+\checkeq{preparado LU}{\getResultCode{p1}}{ok}
+\checkeq{fator reaproveitado}{\getMethodFactorReused{p2}}{Sim}
+\clearPreparedSystem{ps}
+\solvePreparedSystem[method=lu]{p3}{ps}
+\checkeq{preparado esquecido}{\getResultCode{p3}}{input}
+
+% ---- cache do ultimo sistema lido
+\solveSystem{c1}{3,1;1,2}{4,3}
+\solveSystem[method=lu]{c2}{3,1;1,2}{4,3}
+\checkeq{cache reaproveitado}{\getMethodCacheHit{c2}}{Sim}
+\clearSystemCache
+\solveSystem[method=lu]{c3}{3,1;1,2}{4,3}
+\checkeq{cache limpo}{\getMethodCacheHit{c3}}{Não}
+
+% ---- apagar resultado
+\clearResult{c3}
+\checkeq{resultado apagado}{\getResultCode{c3}}{cleared}
+\checkeq{tamanho apagado}{\calcSolutionSize{c3}}{0}
+
+% ---- inversa
+\computeInverse{inv}{4,7;2,6}
+\checkeq{ordem da inversa}{\calcInverseSize{inv}}{2}
+\checkprints{inversa}{$\getInverse{inv}$}
+\checkprints{elemento da inversa}{$\getInverseValue{inv}{1}{2}$}
+\checkeq{inversa sem resultado}{\calcInverseSize{naoexiste}}{0}
+
+% ---- complexos preparados (forma esparsa) e metodo iterativo
+\prepareSystem[field=complex, format=triples, size=2]{cs}{1,1,4+i;1,2,1;2,1,1;2,2,4-i}{5+i,5-i}
+\solvePreparedSystem[method=gauss-seidel, tolerance=1e-12, max-iterations=200]{ci}{cs}
+\checkeq{complexo preparado esparso}{\getResultCode{ci}}{ok}
+\checkeq{complexo esparso x1}{\fpeval{round(\calcSolutionRe{ci}{1},10)}}{1}
+
+% ---- equacao trigonometrica
+\solveEquation[interval={0, 1}]{t}{cos(x)-x}
+\checkeq{equacao trigonometrica}{\getResultCode{t}}{ok}
+\checkeq{raiz}{\fpeval{round(\calcSolutionValue{t}{1},6)}}{0.739085}
+
+% ---- interface chave=valor
+% chaves no comando valem so naquele calculo
+\solveSystem[method=lu, max-iterations=1]{k1}{2,1;1,3}{3,5}
+\solveSystem[method=jacobi, tolerance=1e-12]{k2}{4,1;1,3}{1,2}
+\checkeq{method local nao vaza}{\getMethodName{k2}}{Jacobi}
+\solveSystem{k3}{2,1;1,3}{3,5}
+\checkeq{depois do comando, volta o padrao}{\getMethodName{k3}}{Gauss}
+\checkeq{max-iterations local nao vaza}{\getResultCode{k2}}{ok}
+% e \luanumsolveSetup vale em grupo
+{\luanumsolveSetup{method=lu}\solveSystem{k4}{2,1;1,3}{3,5}}
+\checkeq{method em Setup}{\getMethodName{k4}}{LU}
+\solveSystem{k5}{2,1;1,3}{3,5}
+\checkeq{Setup respeita o grupo}{\getMethodName{k5}}{Gauss}
+% real ou complexo pela entrada
+\solveSystem{k6}{2+i,1;1,3-i}{3+i,4-i}
+\checkeq{complexo detectado}{\getMethodName{k6}}{Gauss complexo}
+\solveSystem[field=complex]{k7}{2,1;1,3}{3,5}
+\checkeq{field=complex forca}{\getMethodName{k7}}{Gauss complexo}
+\solveSystem[field=real]{k8}{2+i,1;1,3}{1,1}
+\checkeq{field=real recusa i}{\getResultCode{k8}}{input}
+% valor complexo encadeado entra como complexo
+\solveSystem{k6b}{1}{1+2i}
+\solveSystem{k9}{\calcSolutionValue{k6b}{1},0;0,1}{1,1}
+\checkeq{valor complexo encadeado detectado}{\getMethodName{k9}}{Gauss complexo}
+% triplas sem preparar
+\solveSystem[format=triples, size=2, method=jacobi]{k10}{1,1,4;1,2,1;2,1,1;2,2,3}{5,4}
+\checkeq{triplas sem preparar}{\fpeval{round(\calcSolutionValue{k10}{1},8)}}{1}
+\solveSystem[format=triples]{k11}{1,1,1}{1}
+\checkeq{triplas sem size}{\getResultCode{k11}}{input}
+% inversa complexa detectada
+\computeInverse{k12}{1,i;0,1}
+\checkeq{inversa complexa detectada}{\getMethodName{k12}}{Inversa (LU) complexa}
+% equacoes: Newton por start, erros de uso
+\solveEquation[start=1+i]{k13}{z^2+1}
+\checkprints{raiz complexa como escalar}{$\getSolution{k13}$}
+\solveEquation{k14}{x-1}
+\checkeq{equacao sem interval nem start}{\getResultCode{k14}}{input}
+\solveEquation[interval={0,1}, start=1]{k15}{x-1}
+\checkeq{equacao com os dois}{\getResultCode{k15}}{input}
+% sistema preparado descartado
+\prepareSystem{kp}{4,1;1,3}{1,2}
+\clearPreparedSystem{kp}
+\solvePreparedSystem{k16}{kp}
+\checkeq{preparado descartado}{\getResultCode{k16}}{input}
+% \IfSolvedTF
+\checkeq{IfSolvedTF sim}{\IfSolvedTF{k3}{S}{N}}{S}
+\checkeq{IfSolvedTF nao}{\IfSolvedTF{k8}{S}{N}}{N}
+
+\typeout{API-TESTS: \the\apiok\space ok, \the\apifail\space falhas}
+\end{document}

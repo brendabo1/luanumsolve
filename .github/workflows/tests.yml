@@ -1,0 +1,57 @@
+# Integracao continua: roda a suite completa (sh run_tests.sh) a cada envio e pedido de integracao,
+# num TeX Live minimo com so os pacotes que o pacote, os testes e o manual usam.
+name: testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: TeX Live
+        uses: teatimeguest/setup-texlive-action@v3
+        with:
+          packages: >-
+            scheme-basic
+            luatex
+            latex-bin
+            amsmath
+            iftex
+            l3packages
+            fontspec
+            luaotfload
+            lm
+            dejavu
+            geometry
+            babel-portuges
+            hyperref
+            siunitx
+            tcolorbox
+            pgf
+            environ
+            listings
+            xcolor
+            booktabs
+            tools
+            enumitem
+            imakeidx
+            makeindex
+            xkeyval
+
+      - name: Suite de testes
+        run: sh run_tests.sh
+
+      - name: Pacote de distribuicao
+        run: sh build.sh
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          for f in build/test/*.log build/doc/*.log; do
+            [ -f "$f" ] && { echo "== $f"; grep -a -n -A3 '^!' "$f" | head -40; }
+          done

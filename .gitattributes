@@ -1,0 +1,3 @@
+# Manter LF no repositorio e na copia de trabalho (run_tests.sh quebra com CRLF no sh).
+* text=auto eol=lf
+*.pdf binary

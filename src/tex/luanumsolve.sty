@@ -1,0 +1,326 @@
+%% luanumsolve.sty
+%% Sistemas lineares e equações resolvidos dentro do documento LuaLaTeX.
+%%
+%% Copyright (C) 2026 Brenda Oliveira
+%%
+%% This work may be distributed and/or modified under the conditions of the LaTeX Project
+%% Public License, either version 1.3c of this license or (at your option) any later version.
+%% The latest version of this license is in https://www.latex-project.org/lppl.txt
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is Brenda Oliveira.
+%%
+%% This work consists of the files luanumsolve.sty, luanumsolve_bridge.lua,
+%% luanumsolve_input.lua, luanumsolve_output.lua, luanumsolve_direct_solvers.lua,
+%% luanumsolve_iterative_solvers.lua, luanumsolve_equations.lua, luanumsolve_complex_systems.lua,
+%% luanumsolve_complex_iterative.lua, luanumsolve_rank.lua, luanumsolve_expressions.lua,
+%% luanumsolve_complex.lua, luanumsolve_utils.lua and the manual luanumsolve-doc.tex.
+%%
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{luanumsolve}[2026/11/30 v1.0 Sistemas lineares e equacoes no documento (Gauss, LU, Cholesky, iterativos, complexos)]
+%
+% Camada TeX: opções e comandos. Não faz contas; cada comando chama a ponte Lua
+% (luanumsolve_bridge.lua), guardada na tabela global `luanumsolve`. Nomes internos: \lns@...
+%
+% Nomenclatura: \<verbo><Objeto>[<Propriedade>].
+%   solve    resolve (sistema, equação) e guarda o resultado num id
+%   compute  calcula o que não é solução de um problema (inversa)
+%   prepare  guarda um sistema para reaproveitar;  clear  descarta o que foi guardado
+%   get      exibe (formatado);  calc  valor cru, expansível;  set  define macro;  If...TF  condicional
+% Objetos de consulta: Solution (resposta), System (matriz e sistema), Method (execução),
+% Inverse, Result (situação do cálculo como um todo).
+%
+\RequirePackage{iftex}
+\RequireLuaTeX
+\RequirePackage{amsmath}
+
+% ---------------------------------------------------------------- módulos Lua
+\directlua{%
+  local ok, module = pcall(require, "luanumsolve_bridge")
+  if ok then
+    luanumsolve = module
+  else
+    luatexbase.module_error("luanumsolve", "nao foi possivel carregar luanumsolve_bridge.lua: " .. tostring(module))
+  end
+}
+
+% ---------------------------------------------------------------- opções
+% Cada opção é guardada como texto em \lns@opt@<chave>. Vazio significa "valor padrão", e os
+% valores padrão vivem num só lugar: C.DEFAULTS, em luanumsolve_utils.lua. Toda chave vale em
+% \luanumsolveSetup (do ponto em diante, respeitando grupos) e no argumento opcional de um
+% comando (só naquele cálculo).
+\DeclareKeys[luanumsolve]{
+  method.store = \lns@opt@method,
+  field.store = \lns@opt@field,
+  format.store = \lns@opt@format,
+  size.store = \lns@opt@size,
+  reference.store = \lns@opt@reference,
+  interval.store = \lns@opt@interval,
+  start.store = \lns@opt@start,
+  derivative.store = \lns@opt@derivative,
+  tolerance.store = \lns@opt@tolerance,
+  max-iterations.store = \lns@opt@limit,
+  precision.store = \lns@opt@precision,
+  residual-mode.store = \lns@opt@mode,
+  memory-profile.store = \lns@opt@profile,
+  omega.store = \lns@opt@omega,
+  refine.store = \lns@opt@refine,
+  equilibrate.store = \lns@opt@equilibrate,
+  max-dimension.store = \lns@opt@maxdimension,
+  max-sparse-dimension.store = \lns@opt@maxsparse,
+  time-limit.store = \lns@opt@timelimit,
+  deterministic.store = \lns@opt@deterministic,
+  warnings.store = \lns@opt@warnings,
+  strict.store = \lns@opt@strict,
+  initial-guess.store = \lns@opt@xzero,
+  zero-threshold.store = \lns@opt@zero,
+  complex-format.store = \lns@opt@cformat,
+  angle-unit.store = \lns@opt@angleunit,
+}
+\def\lns@opt@method{}\def\lns@opt@field{}\def\lns@opt@format{}\def\lns@opt@size{}
+\def\lns@opt@reference{}\def\lns@opt@interval{}\def\lns@opt@start{}\def\lns@opt@derivative{}
+\def\lns@opt@tolerance{}\def\lns@opt@limit{}\def\lns@opt@precision{}\def\lns@opt@mode{}
+\def\lns@opt@profile{}\def\lns@opt@omega{}\def\lns@opt@refine{}
+\def\lns@opt@equilibrate{}\def\lns@opt@maxdimension{}\def\lns@opt@maxsparse{}\def\lns@opt@timelimit{}
+\def\lns@opt@deterministic{}\def\lns@opt@warnings{}\def\lns@opt@strict{}\def\lns@opt@xzero{}
+\def\lns@opt@zero{}\def\lns@opt@cformat{}\def\lns@opt@angleunit{}
+\NewDocumentCommand{\luanumsolveSetup}{m}{\SetKeys[luanumsolve]{#1}}
+\ProcessKeyOptions[luanumsolve]
+
+% ---------------------------------------------------------------- passagem de argumentos
+% Expande, converte em caracteres e escapa para um literal Lua entre aspas.
+\newcommand{\lns@lstr}[1]{"\luaescapestring{\detokenize\expandafter{\expanded{#1}}}"}
+\newcommand{\lns@options}{%
+  {method=\lns@lstr{\lns@opt@method},field=\lns@lstr{\lns@opt@field},%
+   format=\lns@lstr{\lns@opt@format},size=\lns@lstr{\lns@opt@size},%
+   reference=\lns@lstr{\lns@opt@reference},interval=\lns@lstr{\lns@opt@interval},%
+   start=\lns@lstr{\lns@opt@start},derivative=\lns@lstr{\lns@opt@derivative},%
+   tolerance=\lns@lstr{\lns@opt@tolerance},limit=\lns@lstr{\lns@opt@limit},%
+   precision=\lns@lstr{\lns@opt@precision},mode=\lns@lstr{\lns@opt@mode},%
+   profile=\lns@lstr{\lns@opt@profile},%
+   omega=\lns@lstr{\lns@opt@omega},refine=\lns@lstr{\lns@opt@refine},%
+   equilibrate=\lns@lstr{\lns@opt@equilibrate},max_dimension=\lns@lstr{\lns@opt@maxdimension},%
+   max_sparse=\lns@lstr{\lns@opt@maxsparse},time_limit=\lns@lstr{\lns@opt@timelimit},%
+   deterministic=\lns@lstr{\lns@opt@deterministic},warnings=\lns@lstr{\lns@opt@warnings},%
+   strict=\lns@lstr{\lns@opt@strict},x0=\lns@lstr{\lns@opt@xzero}}%
+}
+% precisão, limiar de zero e estilo dos complexos (complex-format, angle-unit), nessa ordem
+\newcommand{\lns@display}{\lns@lstr{\lns@opt@precision},\lns@lstr{\lns@opt@zero},%
+  \lns@lstr{\lns@opt@cformat},\lns@lstr{\lns@opt@angleunit}}
+% \lns@local{chaves}{código}: aplica as chaves só durante o código (os resultados são globais)
+\newcommand{\lns@local}[2]{\begingroup\SetKeys[luanumsolve]{#1}#2\endgroup}
+
+% ---------------------------------------------------------------- resolver e calcular
+% \solveSystem[chaves]{id}{A}{b}: method (gauss, lu, cholesky, jacobi, gauss-seidel, sor, ssor),
+% reference, field (auto, real, complex), format (dense, triples) e size, além das opções gerais.
+\NewDocumentCommand{\solveSystem}{O{} m m m}{%
+  \lns@local{#1}{\directlua{luanumsolve.solve_system(\lns@lstr{#2},\lns@lstr{#3},\lns@lstr{#4},\lns@options)}}%
+}
+% \prepareSystem[chaves]{nome}{A}{b}: guarda o sistema (e, na LU/Cholesky, a fatoração)
+\NewDocumentCommand{\prepareSystem}{O{} m m m}{%
+  \lns@local{#1}{\directlua{luanumsolve.prepare_system(\lns@lstr{#2},\lns@lstr{#3},\lns@lstr{#4},\lns@options)}}%
+}
+% \solvePreparedSystem[chaves]{id}{nome}
+\NewDocumentCommand{\solvePreparedSystem}{O{} m m}{%
+  \lns@local{#1}{\directlua{luanumsolve.solve_prepared(\lns@lstr{#2},\lns@lstr{#3},\lns@options)}}%
+}
+% \computeInverse[chaves]{id}{A}: A^-1 pela LU, uma coluna por vez, com refinamento
+\NewDocumentCommand{\computeInverse}{O{} m m}{%
+  \lns@local{#1}{\directlua{luanumsolve.inverse(\lns@lstr{#2},\lns@lstr{#3},\lns@options)}}%
+}
+% \solveEquation[chaves]{id}{f}: interval={a,b} (bisseção) ou start=z0 (Newton; derivative opcional)
+\NewDocumentCommand{\solveEquation}{O{} m m}{%
+  \lns@local{#1}{\directlua{luanumsolve.solve_equation(\lns@lstr{#2},\lns@lstr{#3},\lns@options)}}%
+}
+
+% ---------------------------------------------------------------- descartar
+\NewDocumentCommand{\clearResult}{m}{\directlua{luanumsolve.clear_result(\lns@lstr{#1})}}
+\NewDocumentCommand{\clearPreparedSystem}{m}{\directlua{luanumsolve.forget_system(\lns@lstr{#1})}}
+% esquece o último sistema lido (o próximo é relido mesmo se o texto for igual)
+\NewDocumentCommand{\clearSystemCache}{}{\directlua{luanumsolve.clear_cache()}}
+
+% ---------------------------------------------------------------- consulta: auxiliares
+% Campos de texto publicados: expansíveis (servem em \edef, \ifx, \IfStrEq etc.).
+\newcommand{\lns@get}[3]{%
+  \ifcsname lns@result@#1@#2\endcsname
+    \csname lns@result@#1@#2\endcsname
+  \else #3\fi
+}
+\newcommand{\lns@missing}{\ensuremath{\text{N/D}}}
+% valor numérico formatado de um campo (lista em O.FIELDS)
+\newcommand{\lns@value}[2]{%
+  \ensuremath{\directlua{luanumsolve.get_method_value(\lns@lstr{#1},\lns@lstr{#2},\lns@lstr{\lns@opt@precision})}}%
+}
+% \lns@component{id}{i}{parte}: full, re, im, abs ou arg
+\newcommand{\lns@component}[3]{%
+  \ensuremath{\directlua{luanumsolve.get_component(\lns@lstr{#1},\lns@lstr{#2},\lns@lstr{\lns@opt@precision},"#3",%
+    \lns@lstr{\lns@opt@zero},\lns@lstr{\lns@opt@cformat},\lns@lstr{\lns@opt@angleunit})}}%
+}
+
+% ---------------------------------------------------------------- consulta: resultado
+\NewExpandableDocumentCommand{\getResultCode}{m}{\lns@get{#1}{Code}{N/D}}
+\NewExpandableDocumentCommand{\getResultStatus}{m}{\lns@get{#1}{Status}{Não calculado}}
+% \getResultValue{id}{campo}: time, setup_time, total_time, residual, backward_error, absolute_error,
+% relative_error, memory, retained_memory, sampled_peak_memory, density, rcond, cond, det, rank,
+% rank_aug, growth, omega, rho, rho_jacobi, iterations, nnz, dimension, swaps, refine_steps.
+\NewDocumentCommand{\getResultValue}{m m}{\lns@value{#1}{#2}}
+% \IfSolvedTF{id}{sim}{não}: há solução utilizável (também illcond, que tem solução com aviso).
+% Expansível: compara o campo publicado Converged com Sim.
+\def\lns@yes{Sim}
+\NewExpandableDocumentCommand{\IfSolvedTF}{m m m}{%
+  \expandafter\ifx\csname lns@result@#1@Converged\endcsname\lns@yes
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {#2}{#3}%
+}
+
+% ---------------------------------------------------------------- consulta: sistema
+\NewExpandableDocumentCommand{\getSystemClass}{m}{\lns@get{#1}{Class}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemRank}{m}{\lns@get{#1}{Rank}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemRankAug}{m}{\lns@get{#1}{RankAug}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemFreeVariables}{m}{\lns@get{#1}{FreeVars}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemRankExact}{m}{\lns@get{#1}{RankExact}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemDetExact}{m}{\lns@get{#1}{DetExact}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemDimension}{m}{\lns@get{#1}{Dim}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemNNZ}{m}{\lns@get{#1}{NNZ}{\lns@missing}}
+\NewExpandableDocumentCommand{\getSystemDominance}{m}{\lns@get{#1}{Dominant}{Indefinido}}
+\NewDocumentCommand{\getSystemDet}{m}{%
+  \ensuremath{\directlua{luanumsolve.get_det(\lns@lstr{#1},\lns@display)}}%
+}
+\NewDocumentCommand{\getSystemCond}{m}{\lns@value{#1}{cond}}
+\NewDocumentCommand{\getSystemRCond}{m}{\lns@value{#1}{rcond}}
+\NewDocumentCommand{\getSystemDensity}{m}{\lns@value{#1}{density}}
+
+% ---------------------------------------------------------------- consulta: método
+\NewExpandableDocumentCommand{\getMethodName}{m}{\lns@get{#1}{Method}{Indefinido}}
+\NewExpandableDocumentCommand{\getMethodIterations}{m}{\lns@get{#1}{Iterations}{\lns@missing}}
+\NewExpandableDocumentCommand{\getMethodSwaps}{m}{\lns@get{#1}{Swaps}{\lns@missing}}
+\NewExpandableDocumentCommand{\getMethodRefineSteps}{m}{\lns@get{#1}{RefineSteps}{\lns@missing}}
+\NewExpandableDocumentCommand{\getMethodStorage}{m}{\lns@get{#1}{Storage}{\lns@missing}}
+\NewExpandableDocumentCommand{\getMethodPermuted}{m}{\lns@get{#1}{Permuted}{Não}}
+\NewExpandableDocumentCommand{\getMethodCacheHit}{m}{\lns@get{#1}{CacheHit}{Não}}
+\NewExpandableDocumentCommand{\getMethodFactorReused}{m}{\lns@get{#1}{FactorReused}{Não}}
+\NewDocumentCommand{\getMethodResidual}{m}{\lns@value{#1}{residual}}
+\NewDocumentCommand{\getMethodBackwardError}{m}{\lns@value{#1}{backward_error}}
+\NewDocumentCommand{\getMethodAbsoluteError}{m}{\lns@value{#1}{absolute_error}}
+\NewDocumentCommand{\getMethodRelativeError}{m}{\lns@value{#1}{relative_error}}
+\NewDocumentCommand{\getMethodGrowth}{m}{\lns@value{#1}{growth}}
+\NewDocumentCommand{\getMethodOmega}{m}{\lns@value{#1}{omega}}
+\NewDocumentCommand{\getMethodRho}{m}{\lns@value{#1}{rho}}
+\NewDocumentCommand{\getMethodRhoJacobi}{m}{\lns@value{#1}{rho_jacobi}}
+\NewDocumentCommand{\getMethodTime}{m}{\lns@value{#1}{time}}
+\NewDocumentCommand{\getMethodSetupTime}{m}{\lns@value{#1}{setup_time}}
+\NewDocumentCommand{\getMethodTotalTime}{m}{\lns@value{#1}{total_time}}
+\NewDocumentCommand{\getMethodMemory}{m}{\lns@value{#1}{memory}}
+\NewDocumentCommand{\getMethodRetainedMemory}{m}{\lns@value{#1}{retained_memory}}
+\NewDocumentCommand{\getMethodSampledPeakMemory}{m}{\lns@value{#1}{sampled_peak_memory}}
+
+% ---------------------------------------------------------------- consulta: solução (exibição)
+% \getSolution: vetor coluna; numa equação (uma incógnita), a raiz.
+\NewDocumentCommand{\getSolution}{m}{%
+  \ensuremath{\directlua{luanumsolve.get_solution(\lns@lstr{#1},"matrix",\lns@display)}}%
+}
+\NewDocumentCommand{\getSolutionList}{m}{%
+  \ensuremath{\directlua{luanumsolve.get_solution(\lns@lstr{#1},"list",\lns@display)}}%
+}
+\NewDocumentCommand{\getSolutionValue}{m m}{\lns@component{#1}{#2}{full}}
+\NewDocumentCommand{\getSolutionRe}{m m}{\lns@component{#1}{#2}{re}}
+\NewDocumentCommand{\getSolutionIm}{m m}{\lns@component{#1}{#2}{im}}
+% módulo e argumento (na unidade de angle-unit; em graus com o símbolo °)
+\NewDocumentCommand{\getSolutionAbs}{m m}{\lns@component{#1}{#2}{abs}}
+\NewDocumentCommand{\getSolutionArg}{m m}{\lns@component{#1}{#2}{arg}}
+% Define \nome com o vetor solução. Recusa nomes que já existam e não foram criados por este pacote.
+\NewDocumentCommand{\setSolutionVector}{+m m}{%
+  \directlua{luanumsolve.set_solution_vector(\lns@lstr{\detokenize{#1}},\lns@lstr{#2},\lns@display)}%
+}
+
+% ---------------------------------------------------------------- valores crus (encadeamento)
+% \calc...: totalmente expansíveis; devolvem o valor com 17 dígitos significativos (%.17g, reproduz o
+% double exato), prontos para entrada de outro cálculo, \fpeval, \num etc. Complexos saem como a+bi.
+% Valor indisponível -> \lns@na{id}{i} (protegido): no texto imprime N/D e avisa; dentro de outro
+% cálculo, o Lua o reconhece e recusa com mensagem que cita a origem.
+\newcommand{\lns@pick}[3]{%
+  \ifcsname lns@result@#1@Sol#2#3\endcsname
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\csname lns@result@#1@Sol#2#3\endcsname}%
+  {\lns@na{#1}{#2}}%
+}
+\newcommand{\lns@pickfield}[3]{%
+  \ifcsname lns@result@#1@#2\endcsname
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\csname lns@result@#1@#2\endcsname}%
+  {\lns@na{#1}{#3}}%
+}
+\protected\def\lns@na#1#2{%
+  \lns@missing
+  \PackageWarning{luanumsolve}{Valor indisponivel: componente #2 de '#1'}%
+}
+\NewExpandableDocumentCommand{\calcSolutionValue}{m m}{\lns@pick{#1}{#2}{}}
+\NewExpandableDocumentCommand{\calcSolutionRe}{m m}{\lns@pick{#1}{#2}{Re}}
+\NewExpandableDocumentCommand{\calcSolutionIm}{m m}{\lns@pick{#1}{#2}{Im}}
+% módulo e argumento crus; \calcSolutionArg em graus (padrão) ou radianos, conforme angle-unit
+\NewExpandableDocumentCommand{\calcSolutionAbs}{m m}{\lns@pick{#1}{#2}{Abs}}
+\NewExpandableDocumentCommand{\calcSolutionArg}{m m}{\lns@pick{#1}{#2}{Arg\lns@opt@angleunit}}
+\NewExpandableDocumentCommand{\calcSolutionSize}{m}{\lns@get{#1}{Size}{0}}
+\NewExpandableDocumentCommand{\calcSystemDet}{m}{\lns@pickfield{#1}{Det}{determinante}}
+
+% ---------------------------------------------------------------- inversa
+\NewDocumentCommand{\getInverse}{m}{%
+  \ensuremath{\directlua{luanumsolve.get_inverse(\lns@lstr{#1},"","",\lns@display)}}%
+}
+\NewDocumentCommand{\getInverseValue}{m m m}{%
+  \ensuremath{\directlua{luanumsolve.get_inverse(\lns@lstr{#1},\lns@lstr{#2},\lns@lstr{#3},\lns@display)}}%
+}
+\NewExpandableDocumentCommand{\calcInverseValue}{m m m}{\lns@pickfield{#1}{Inv#2:#3}{elemento (#2,#3) da inversa}}
+\NewExpandableDocumentCommand{\calcInverseSize}{m}{\lns@get{#1}{InvSize}{0}}
+
+% ---------------------------------------------------------------- tabela de indicadores
+\NewDocumentCommand{\getResultTable}{m}{%
+  \par\noindent
+  \begin{tabular}{@{}p{\dimexpr.55\linewidth-\tabcolsep\relax}p{\dimexpr.45\linewidth-\tabcolsep\relax}@{}}
+    \textbf{Método} & \getMethodName{#1} \\
+    \textbf{Situação} & \getResultStatus{#1} \\
+    \textbf{Código} & \getResultCode{#1} \\
+    \textbf{Solução disponível} & \lns@get{#1}{Converged}{Não} \\
+    \textbf{Dimensão} & \getSystemDimension{#1} \\
+    \textbf{Classificação} & \getSystemClass{#1} \\
+    \textbf{Posto de A} & \getSystemRank{#1} \\
+    \textbf{Determinante} & \getSystemDet{#1} \\
+    \textbf{Condicionamento recíproco (rcond)} & \getSystemRCond{#1} \\
+    \textbf{Número de condição estimado} & \getSystemCond{#1} \\
+    \textbf{Elementos não nulos} & \getSystemNNZ{#1} \\
+    \textbf{Densidade} & \getSystemDensity{#1} \\
+    \textbf{Diagonal dominante estrita} & \getSystemDominance{#1} \\
+    \textbf{Iterações} & \getMethodIterations{#1} \\
+    \textbf{Norma do resíduo} & \getMethodResidual{#1} \\
+    \textbf{Erro retroativo} & \getMethodBackwardError{#1} \\
+    \textbf{Erro absoluto} & \getMethodAbsoluteError{#1} \\
+    \textbf{Erro relativo} & \getMethodRelativeError{#1} \\
+    \textbf{Fator de crescimento} & \getMethodGrowth{#1} \\
+    \textbf{Trocas de linhas na fatoração} & \getMethodSwaps{#1} \\
+    \textbf{Passos de refinamento} & \getMethodRefineSteps{#1} \\
+    \textbf{Ômega (SOR/SSOR)} & \getMethodOmega{#1} \\
+    \textbf{Taxa de convergência observada} & \getMethodRho{#1} \\
+    \textbf{Raio espectral de Jacobi (estimado)} & \getMethodRhoJacobi{#1} \\
+    \textbf{Diagonal reordenada} & \getMethodPermuted{#1} \\
+    \textbf{Armazenamento} & \getMethodStorage{#1} \\
+    \textbf{Sistema reutilizado} & \getMethodCacheHit{#1} \\
+    \textbf{Fatoração reutilizada} & \getMethodFactorReused{#1} \\
+    \textbf{CPU do solucionador (s)} & \getMethodTime{#1} \\
+    \textbf{CPU de preparação (s)} & \getMethodSetupTime{#1} \\
+    \textbf{CPU total medida (s)} & \getMethodTotalTime{#1} \\
+    \textbf{Variação da memória Lua (KB)} & \getMethodMemory{#1} \\
+    \textbf{Incremento máximo amostrado (KB)} & \getMethodSampledPeakMemory{#1} \\
+    \textbf{Variação após coleta (KB)} & \getMethodRetainedMemory{#1}
+  \end{tabular}\par
+}
+
+\endinput

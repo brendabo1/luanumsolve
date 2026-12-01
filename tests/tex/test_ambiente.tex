@@ -1,0 +1,41 @@
+% CT-24 (cenario de validacao): o pacote num documento tipico de estudante brasileiro,
+% com babel brazilian (aspas " ativas), hyperref e siunitx. Uso: sh run_tests.sh (compila em build/test).
+% Escreve no log "TEX-TESTS: N ok, M falhas" (run_tests.sh confere M = 0).
+\documentclass{article}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+\usepackage{luanumsolve}
+\usepackage{hyperref}
+\luanumsolveSetup{warnings=false}
+\newcount\texok \newcount\texfail
+\newcommand{\checkeq}[3]{%
+  \edef\texgot{#2}\edef\texwant{#3}%
+  \ifx\texgot\texwant \global\advance\texok 1
+  \else \global\advance\texfail 1 \typeout{TEX FALHOU: #1: obtido [\texgot] esperado [\texwant]}\fi
+}
+\begin{document}
+\section{Análise de malhas com \texorpdfstring{$\calcSolutionValue{dummy}{1}$}{x}}\label{sec:malhas}
+
+% 1. sistema com ";" e "," depois do babel e do hyperref
+\solveSystem{malhas}{8,-6; -6,10}{10, 0}
+\checkeq{codigo}{\getResultCode{malhas}}{ok}
+\checkeq{i1 cru}{\fpeval{round(\calcSolutionValue{malhas}{1},12)}}{2.272727272727}
+
+% 2. valor cru dentro do siunitx (so precisa compilar e compor)
+As correntes são \num{\calcSolutionValue{malhas}{1}} e \num[round-mode=places,round-precision=3]{\calcSolutionValue{malhas}{2}} A.
+
+% 3. aspas ativas do babel no texto, antes e depois de um calculo
+Texto com "aspas" e hífen "=suave. \solveSystem{beta}{2,1,1; 1,3,2; 1,0,2}{4, 9, 5}
+\checkeq{beta x1}{\fpeval{round(9*\calcSolutionValue{beta}{1},12)}}{1}
+
+% 4. exibicao formatada e lista dentro de matematica, com hyperref ativo
+$x = \getSolutionList{malhas}$, ver Seção~\ref{sec:malhas}.
+
+% 5. equacao com valor encadeado
+\solveEquation[interval={0, 1}]{r}{x^2=\calcSolutionValue{beta}{1}}
+\checkeq{equacao encadeada}{\getResultCode{r}}{ok}
+
+\typeout{TEX-TESTS: \the\texok\space ok, \the\texfail\space falhas}
+\end{document}

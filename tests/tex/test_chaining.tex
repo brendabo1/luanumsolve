@@ -1,0 +1,126 @@
+% Teste de encadeamento no nivel TeX. Uso: sh run_tests.sh (compila em build/test)
+% Escreve no log "CHAIN-TESTS: N ok, M falhas" (run_tests.sh confere M = 0).
+\documentclass{article}
+\usepackage{luanumsolve}
+\luanumsolveSetup{warnings=false}
+\newcount\chainok \newcount\chainfail
+% \checkeq{nome}{obtido (expandido)}{esperado}
+\newcommand{\checkeq}[3]{%
+  \edef\chaingot{#2}\edef\chainwant{#3}%
+  \ifx\chaingot\chainwant \global\advance\chainok 1
+  \else \global\advance\chainfail 1 \typeout{CHAIN FALHOU: #1: obtido [\chaingot] esperado [\chainwant]}\fi
+}
+\begin{document}
+
+% 1. valor cru e expansivel
+\solveSystem[method=lu]{m}{2,1;1,3}{3,5}
+\checkeq{valor cru x1}{\calcSolutionValue{m}{1}}{0.80000000000000004}
+\checkeq{tamanho}{\calcSolutionSize{m}}{2}
+\checkeq{parte imaginaria de real}{\calcSolutionIm{m}{2}}{0}
+
+% 2. solucao como coeficiente de outro sistema (sem perda: x1 = -1/(a-1) = 5)
+\solveSystem{ch}{\calcSolutionValue{m}{1},1;1,1}{1,2}
+\checkeq{encadeado code}{\getResultCode{ch}}{ok}
+\checkeq{encadeado x1}{\fpeval{round(\calcSolutionValue{ch}{1},12)}}{5}
+
+% 3. dentro de outra ferramenta expansivel
+\checkeq{fpeval}{\fpeval{round(10*\calcSolutionValue{m}{1},6)}}{8}
+
+% 4. macro do usuario guardando a solucao, depois reutilizada
+\edef\meuxdois{\calcSolutionValue{m}{2}}
+\solveEquation[interval={0, 2}]{r}{x^2=\meuxdois}
+\checkeq{equacao com valor encadeado}{\getResultCode{r}}{ok}
+
+% 5. origem com falha: no texto imprime N/D; em outro calculo, erro de entrada
+\solveSystem[method=lu]{sing}{1,2;2,4}{1,2}
+\checkeq{tamanho apos falha}{\calcSolutionSize{sing}}{0}
+\solveSystem{dep}{\calcSolutionValue{sing}{1},1;1,1}{1,2}
+\checkeq{dependencia falha code}{\getResultCode{dep}}{input}
+Texto: \calcSolutionValue{sing}{1}. % deve compor N/D sem erro
+
+% 6. republicar com menos componentes remove os antigos
+\solveSystem[method=lu]{v}{1,0,0;0,1,0;0,0,1}{1,2,3}
+\checkeq{v3 antes}{\calcSolutionValue{v}{3}}{3}
+\solveSystem[method=lu]{v}{1,0;0,1}{1,2}
+\solveSystem{dep2}{1,0;0,1}{\calcSolutionValue{v}{3},1}
+\checkeq{sobra removida}{\getResultCode{dep2}}{input}
+
+% 7. indice invalido nao gera erro de TeX
+\solveSystem{dep3}{1,0;0,1}{\calcSolutionValue{m}{abc},1}
+\checkeq{indice nao numerico}{\getResultCode{dep3}}{input}
+
+% 8. complexo encadeado em complexo
+\solveSystem[method=lu, field=complex]{c}{2,0;0,1}{2+2i,3}
+\checkeq{complexo cru}{\calcSolutionValue{c}{1}}{1+1i}
+\solveSystem[method=lu, field=complex]{c2}{1,0;0,1}{\calcSolutionValue{c}{1},\calcSolutionRe{c}{1}}
+\checkeq{complexo encadeado code}{\getResultCode{c2}}{ok}
+\checkeq{complexo encadeado x2}{\calcSolutionValue{c2}{2}}{1}
+
+% 9. forma polar: entrada com ∠, modulo e argumento crus (expansiveis) e exibicao
+\solveSystem[method=lu, field=complex]{p}{1,0;0,1}{10∠30, -2}
+\checkeq{modulo cru}{\fpeval{round(\calcSolutionAbs{p}{1},12)}}{10}
+\checkeq{argumento em graus}{\fpeval{round(\calcSolutionArg{p}{1},10)}}{30}
+\checkeq{argumento de real negativo}{\fpeval{round(\calcSolutionArg{p}{2},10)}}{180}
+{\luanumsolveSetup{angle-unit=rad}%
+ \checkeq{argumento em radianos}{\fpeval{round(\calcSolutionArg{p}{1}*6/pi,10)}}{1}}
+\checkeq{modulo de real}{\calcSolutionAbs{m}{1}}{0.80000000000000004}
+\checkeq{polar encadeado}{\fpeval{round(\calcSolutionAbs{p}{1}*cosd(\calcSolutionArg{p}{1}),10)}}{\fpeval{round(5*sqrt(3),10)}}
+{\luanumsolveSetup{complex-format=polar}Texto: $\getSolutionValue{p}{1}$, $\getSolutionList{p}$,
+ $\getSolutionAbs{p}{1}$, $\getSolutionArg{p}{1}$.}
+{\luanumsolveSetup{complex-format=exp, angle-unit=rad}Texto: $\getSolution{p}$.}
+
+% 10. Newton com derivada automatica (argumento f'(z) vazio)
+\solveEquation[start=1+i]{na}{z^2 + 1}
+\checkeq{Newton automatico code}{\getResultCode{na}}{ok}
+\checkeq{Newton automatico raiz}{\fpeval{round(\calcSolutionIm{na}{1},12)}}{1}
+
+% 11. sistema complexo preparado: a LU reaproveita a fatoracao
+\prepareSystem[field=complex]{cps}{2+i,1;1,3-i}{3+i,4-i}
+\solvePreparedSystem[method=lu]{cp1}{cps}
+\solvePreparedSystem[method=lu]{cp2}{cps}
+\checkeq{preparado complexo code}{\getResultCode{cp2}}{ok}
+\checkeq{preparado complexo reaproveita}{\getMethodFactorReused{cp2}}{Sim}
+\checkeq{preparado complexo x1}{\fpeval{round(\calcSolutionRe{cp2}{1},12)}}{1}
+
+% 12. metodo cholesky (real e complexo)
+\solveSystem[method=cholesky]{chr}{4,1;1,3}{5,4}
+\checkeq{cholesky real code}{\getResultCode{chr}}{ok}
+\checkeq{cholesky real x2}{\fpeval{round(\calcSolutionValue{chr}{2},12)}}{1}
+\solveSystem[method=cholesky, field=complex]{chc}{2,i;-i,2}{2+i,2-i}
+\checkeq{cholesky complexo code}{\getResultCode{chc}}{ok}
+\solveSystem[method=cholesky]{chn}{1,2;2,1}{3,3}
+\checkeq{cholesky indefinida}{\getResultCode{chn}}{notspd}
+
+% 13. fracoes e expressoes na matriz real, e encadeamento com aritmetica
+\solveSystem{fra}{1/2, 1/3; 1/3, 1/4}{5/6, 7/12}
+\checkeq{fracoes na matriz}{\fpeval{round(\calcSolutionValue{fra}{1},10)}}{1}
+\solveSystem{frb}{2*\calcSolutionValue{fra}{1}, 0; 0, 1}{4, sqrt(9)}
+\checkeq{expressao com valor encadeado}{\fpeval{round(\calcSolutionValue{frb}{1},10)}}{2}
+\solveSystem{frc}{1, 1/0; 0, 1}{1, 1}
+\checkeq{divisao por zero na matriz}{\getResultCode{frc}}{input}
+
+% 14. classificacao, determinante e inversa
+\solveSystem{cl1}{1,2;2,4}{3,6}
+\checkeq{classe indeterminado}{\getSystemClass{cl1}}{indeterminado}
+\checkeq{posto}{\getSystemRank{cl1}}{1}
+\solveSystem{cl2}{1,2;2,4}{3,7}
+\checkeq{classe impossivel}{\getSystemClass{cl2}}{impossível}
+\solveSystem{cl3}{2,1;1,3}{3,4}
+\checkeq{det exato cru}{\calcSystemDet{cl3}}{5}
+\computeInverse{ci1}{4,7;2,6}
+\checkeq{inversa crua em fpeval}{\fpeval{round(\calcInverseValue{ci1}{1}{2},12)}}{-0.7}
+\solveSystem{cl4}{\calcSystemDet{cl3},0;0,1}{10,1}
+\checkeq{det como entrada de outro sistema}{\fpeval{round(\calcSolutionValue{cl4}{1},12)}}{2}
+
+% 15. classificacao, determinante e inversa complexos
+\solveSystem[field=complex]{kx1}{1,2+i;1+i,1+3i}{1,1}
+\checkeq{classe complexa impossivel}{\getSystemClass{kx1}}{impossível}
+\solveSystem[field=complex]{kx2}{1+i,2;3,4i}{1,1}
+\checkeq{det complexo cru}{\calcSystemDet{kx2}}{-10+4i}
+\computeInverse[field=complex]{kxi}{1+i,2;i,3-i}
+\checkeq{inversa complexa crua}{\calcInverseValue{kxi}{1}{2}}{-0.5}
+\solveSystem[field=complex]{kx3}{\calcSystemDet{kx2},0;0,1}{-10+4i,1}
+\checkeq{det complexo como entrada}{\calcSolutionValue{kx3}{1}}{1}
+
+\typeout{CHAIN-TESTS: \the\chainok\space ok, \the\chainfail\space falhas}
+\end{document}

@@ -1,0 +1,22 @@
+# Artefatos do LaTeX (gerados por run_tests.sh e compilacoes de exemplo)
+*.aux
+*.log
+*.pdf
+*.bbl
+*.blg
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Editores e sistema
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Saidas de build e de teste
+build/
+dist/
+__pycache__/

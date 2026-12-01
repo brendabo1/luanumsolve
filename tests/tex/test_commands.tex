@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage[tolerance=1e-12,precision=8]{luanumsolve}
+\begin{document}
+\solveSystem{g}{2,1;1,3}{3,5}
+GAUSS: \getSolution{g} st=\getResultStatus{g} code=\getResultCode{g}
+
+\solveSystem[method=lu]{l}{2,1;1,3}{3,5}
+LU: \getSolutionList{l} rcond=\getSystemRCond{l} it=\getMethodIterations{l}
+
+\solveSystem[method=jacobi]{j}{4,1;2,5}{1,2}
+JACOBI: \getSolutionList{j} it=\getMethodIterations{j} conv=\IfSolvedTF{j}{Sim}{Não}
+
+\solveSystem[method=gauss-seidel]{s}{4,1;2,5}{1,2}
+GS: it=\getMethodIterations{s}
+
+\solveSystem[method=sor]{o}{4,1;2,5}{1,2}
+SOR: it=\getMethodIterations{o} omega=\getMethodOmega{o}
+
+\solveSystem[method=ssor]{p}{4,1;2,5}{1,2}
+SSOR: it=\getMethodIterations{p}
+
+\prepareSystem[format=triples, size=5]{sp}{1,1,2;1,2,-1;2,1,-1;2,2,2;2,3,-1;3,2,-1;3,3,2;3,4,-1;4,3,-1;4,4,2;4,5,-1;5,4,-1;5,5,2}{1,0,0,0,1}
+\solvePreparedSystem[method=sor]{spj}{sp}
+SPARSE: \getSolutionList{spj} st=\getResultStatus{spj} storage=\getMethodStorage{spj}
+
+\solveSystem[method=gauss-seidel]{z}{0,1;1,0}{2,3}
+ZERODIAG: \getSolutionList{z} perm=\getMethodPermuted{z}
+
+\solveSystem[method=lu]{sing}{1,2;2,4}{1,2}
+SING: \getResultStatus{sing} has=\IfSolvedTF{sing}{yes}{no}
+
+\solveSystem[method=jacobi]{dv}{1,2;3,1}{3,4}
+DIVERGE: \getResultStatus{dv}
+
+\solveSystem[method=lu]{hex}{0x10,1;1,3}{3,5}
+HEX: \getResultStatus{hex}
+
+\solveSystem[method=lu, field=complex]{c}{4+i,1;1,5-i}{5+i,6-i}
+COMPLEX: \getSolutionList{c} re1=\getSolutionRe{c}{1} im2=\getSolutionIm{c}{2}
+
+\solveEquation[interval={0, 2}]{r}{x^2=2}
+ROOT: \getSolution{r}
+
+\solveEquation[start=1+i, derivative={2z}]{ce}{z^2+1}
+CROOT: \getSolution{ce}
+
+\setSolutionVector{\myvec}{l}
+VEC: \myvec
+\setSolutionVector{\par}{l}
+\getResultValue{l}{nonexistent}
+\end{document}

@@ -1,0 +1,1218 @@
+% luanumsolve-doc.tex: manual do usuario do pacote luanumsolve.
+% Compile com LuaLaTeX, na pasta onde estao luanumsolve.sty e os luanumsolve_*.lua:
+%   lualatex luanumsolve-doc && makeindex luanumsolve-doc && lualatex luanumsolve-doc && lualatex luanumsolve-doc
+% Todos os resultados mostrados nos exemplos sao calculados pelo proprio pacote durante a compilacao.
+\documentclass[a4paper,11pt]{article}
+\usepackage[brazilian]{babel}
+\usepackage{fontspec}
+% A Latin Modern Mono não tem ∠ nem θ: esses glifos vêm da DejaVu Sans Mono (distribuída com o TeX
+% Live e o MiKTeX), sem mudar o resto da fonte.
+\directlua{luaotfload.add_fallback("lnsmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=lnsmono}]
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\usepackage[precision=6]{luanumsolve} % 6 algarismos nos exemplos (o padrao e 12)
+\usepackage{siunitx}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{xcolor}
+\providecommand{\LuaLaTeX}{Lua\LaTeX}
+\providecommand{\LuaTeX}{Lua\TeX}
+\providecommand{\XeLaTeX}{Xe\LaTeX}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,skins,breakable}
+\usepackage[noautomatic]{imakeidx}
+\makeindex[title={Índice de comandos e opções},columns=2,intoc]
+\indexsetup{othercode=\small} % nomes longos (\getMethodSampledPeakMemory) cabem na coluna
+\usepackage[colorlinks,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\setlength{\emergencystretch}{5em} % nomes de comandos em fonte fixa nao hifenizam
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55\baselineskip}
+\setlist{itemsep=2pt,topsep=2pt}
+\sisetup{output-decimal-marker={,}}
+
+% ------------------------------------------------------------------ versao, lida do proprio .sty
+\makeatletter
+\def\lns@parse#1/#2/#3 v#4 #5\relax{\def\lnsdate{#3/#2/#1}\def\lnsversion{#4}}
+\expandafter\expandafter\expandafter\lns@parse\csname ver@luanumsolve.sty\endcsname\relax
+\makeatother
+
+% ------------------------------------------------------------------ marcacao
+\definecolor{lnscmd}{RGB}{20,70,140}
+\definecolor{lnsbox}{RGB}{244,246,250}
+\newcommand{\pkg}[1]{\textsf{#1}}
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+\newcommand{\meta}[1]{\ensuremath{\langle}\textit{#1}\ensuremath{\rangle}}
+\newcommand{\marg}[1]{\allowbreak\texttt{\{}\meta{#1}\texttt{\}}}
+\newcommand{\oarg}[1]{\texttt{[}\meta{#1}\texttt{]}}
+\newcommand{\key}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\cod}[1]{\texttt{\textcolor{lnscmd}{#1}}}
+% \icmd: nome do comando em destaque e no indice
+\newcommand{\icmd}[1]{\textcolor{lnscmd}{\cs{#1}}\index{#1@\cs{#1}}}
+\newcommand{\iopt}[1]{\index{opcoes@opções do pacote!#1@\key{#1}}}
+
+% quadro de sintaxe (no estilo dos manuais do CTAN)
+\newtcolorbox{sintaxe}{enhanced,breakable,colback=lnsbox,colframe=lnscmd!45,boxrule=0.4pt,
+  leftrule=2.5pt,arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=8pt,after skip=4pt,
+  fontupper=\ttfamily\small\raggedright}
+
+\lstdefinestyle{lns}{language=[LaTeX]TeX,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,breaklines=true,extendedchars=true,upquote=true,
+  literate={@<}{{\ensuremath{\angle}}}1,
+  texcsstyle=*\color{lnscmd},commentstyle=\color{gray}\itshape,
+  moretexcs={luanumsolveSetup,solveSystem,prepareSystem,solvePreparedSystem,computeInverse,
+    solveEquation,clearResult,clearPreparedSystem,clearSystemCache,getResultCode,getResultStatus,
+    getResultValue,IfSolvedTF,getSystemClass,getSystemRank,getSystemRankAug,getSystemFreeVariables,
+    getSystemRankExact,getSystemDetExact,getSystemDimension,getSystemNNZ,getSystemDominance,
+    getSystemDet,getSystemCond,getSystemRCond,getSystemDensity,getMethodName,getMethodIterations,
+    getMethodSwaps,getMethodRefineSteps,getMethodStorage,getMethodPermuted,getMethodCacheHit,
+    getMethodFactorReused,getMethodResidual,getMethodBackwardError,getMethodAbsoluteError,
+    getMethodRelativeError,getMethodGrowth,getMethodOmega,getMethodRho,getMethodRhoJacobi,
+    getMethodTime,getMethodSetupTime,getMethodTotalTime,getMethodMemory,getMethodRetainedMemory,
+    getMethodSampledPeakMemory,getSolution,getSolutionList,getSolutionValue,getSolutionRe,
+    getSolutionIm,getSolutionAbs,getSolutionArg,setSolutionVector,calcSolutionValue,calcSolutionRe,
+    calcSolutionIm,calcSolutionAbs,calcSolutionArg,calcSolutionSize,calcSystemDet,getInverse,
+    getInverseValue,calcInverseValue,calcInverseSize,getResultTable,fpeval,num,qty}}
+
+% O listings descarta caracteres acima de U+00FF, como o ∠. Enquanto uma listagem é desenhada, a
+% linha lida tem o ∠ trocado por "@<", que o literate acima desenha como \angle. O lado executado do
+% exemplo lê o arquivo original (com ∠), porque a troca só vale entre PreInit e DeInit.
+\makeatletter
+\lst@AddToHook{PreInit}{\directlua{lns_doc_listing = true}}
+\lst@AddToHook{DeInit}{\directlua{lns_doc_listing = false}}
+\makeatother
+\directlua{
+  luatexbase.add_to_callback("process_input_buffer", function(line)
+    if lns_doc_listing then return (line:gsub("\string\226\string\136\string\160", "@<")) end
+  end, "lns-doc-angle")
+}
+
+% exemplo: codigo a esquerda, resultado (calculado na hora) a direita
+% sem argumento opcional: procurar o "[" leria a primeira linha antes do modo literal e
+% engoliria o comando que abre o exemplo
+\newtcblisting{exemplo}{enhanced,listing side text,lefthand ratio=0.56,colback=white,
+  colbacklower=lnsbox,colframe=gray!40,boxrule=0.4pt,arc=0pt,before skip=8pt,after skip=8pt,
+  listing options={style=lns},segmentation style={solid,gray!40}}
+% exemplo largo: codigo em cima, resultado embaixo
+\newtcblisting{exemplo*}{enhanced,listing above text,colback=white,colbacklower=lnsbox,
+  colframe=gray!40,boxrule=0.4pt,arc=0pt,before skip=8pt,after skip=8pt,breakable,
+  listing options={style=lns},segmentation style={solid,gray!40}}
+% codigo sem execucao
+\newtcblisting{codigo}{enhanced,listing only,colback=white,colframe=gray!40,boxrule=0.4pt,
+  arc=0pt,before skip=6pt,after skip=6pt,listing options={style=lns}}
+
+\newenvironment{nota}[1][Nota]{\begin{tcolorbox}[enhanced,breakable,colback=yellow!6,
+  colframe=orange!60!black,boxrule=0.4pt,leftrule=2.5pt,arc=0pt,left=6pt,right=6pt,
+  title={#1},coltitle=orange!40!black,colbacktitle=yellow!12,fonttitle=\bfseries\small,
+  toptitle=1pt,bottomtitle=1pt]\small}{\end{tcolorbox}}
+
+\hypersetup{pdftitle={O pacote luanumsolve},pdfauthor={Brenda Oliveira},
+  pdfsubject={Sistemas lineares e equacoes resolvidos dentro do documento LuaLaTeX}}
+
+\begin{document}
+
+% ================================================================== capa
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries O pacote \pkg{luanumsolve}\par}
+\vspace{0.6cm}
+{\Large Sistemas lineares e equações resolvidos\\ dentro do documento \LuaLaTeX\par}
+\vspace{1.2cm}
+{\large Brenda Oliveira\par}
+\vspace{0.4cm}
+{\large Versão \lnsversion\ --- \lnsdate\par}
+\vfill
+\begin{minipage}{0.82\linewidth}
+\small
+\textbf{Resumo.} O \pkg{luanumsolve} resolve sistemas lineares reais e complexos, de pequeno e
+médio porte, e equações escalares durante a compilação do documento, com Gauss, LU, Jacobi,
+Gauss-Seidel, SOR, SSOR, bisseção e Newton. O resultado entra no texto já formatado, pode
+alimentar outro cálculo sem cópia manual e vem acompanhado de um diagnóstico: se deu certo,
+quão confiável é e, em caso de falha, por quê. O pacote é voltado a estudantes e a autores de
+material didático e técnico; prioriza clareza e robustez sobre desempenho.
+\end{minipage}
+\vspace{2cm}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ================================================================== 1
+\section{Introdução}
+
+Quem escreve um relatório, uma lista de exercícios ou um trabalho de conclusão costuma resolver
+os sistemas lineares em outra ferramenta e copiar os números para o \LaTeX. Se um dado muda, é
+preciso refazer a conta e copiar de novo, e um erro de digitação passa despercebido. O
+\pkg{luanumsolve} elimina essa etapa: o sistema é escrito no próprio documento e resolvido a
+cada compilação.
+
+\begin{exemplo}
+\solveSystem{s}{2,1,1; 1,3,2; 1,0,2}{4, 9, 5}
+A solução é
+\[ x = \getSolution{s}, \]
+obtida com \getMethodName{s}
+(código \texttt{\getResultCode{s}}).
+\end{exemplo}
+
+Nos exemplos deste manual, o código à esquerda (ou acima) é exatamente o que produz o resultado
+à direita (ou abaixo): os números foram calculados pelo pacote ao compilar este documento.
+Para facilitar a leitura, este manual carrega o pacote com \key{precision=6}; o padrão é exibir
+12 algarismos significativos.
+
+O pacote segue quatro princípios.
+\begin{description}
+  \item[Resolve dentro do documento.] Nenhum programa externo, nenhuma segunda compilação. A conta
+    é feita em Lua, pelo próprio \LuaTeX.
+  \item[Não interrompe a compilação.] Uma matriz singular ou um erro de digitação não derrubam o
+    documento: o cálculo recebe um código de situação (\cod{singular}, \cod{input}\dots), o texto
+    mostra ``N/D'' onde faltaria o número, e o motivo vai para o \texttt{.log}.
+  \item[Diz quão confiável é o resultado.] Cada cálculo registra o condicionamento estimado, o
+    erro retroativo, o número de iterações e outros indicadores, que podem ser exibidos no texto.
+  \item[Separa valor e exibição.] O valor exibido é arredondado para leitura; o valor usado em
+    outro cálculo (\cs{calcSolutionValue}) tem todos os 17 algarismos do número de máquina.
+\end{description}
+
+\paragraph{O que o pacote não é.} Ele não substitui o Octave, o MATLAB ou o NumPy: não foi feito
+para sistemas com milhares de incógnitas nem para cálculo simbólico. O foco são os sistemas
+que aparecem em disciplinas e trabalhos, tipicamente com até algumas dezenas de incógnitas,
+resolvidos de modo correto e explicado.
+
+% ================================================================== 2
+\section{Requisitos e instalação}\label{sec:instalacao}
+
+\subsection{Requisitos}
+\begin{itemize}
+  \item \textbf{\LuaLaTeX} (o pacote usa Lua; não funciona com pdf\LaTeX{} nem com
+    \XeLaTeX). Qualquer \TeX~Live ou MiK\TeX{} recente serve.
+  \item Núcleo do \LaTeX{} de 2022-06-01 ou mais novo (por causa de \cs{DeclareKeys} e
+    \cs{fpeval}).
+  \item Pacotes \pkg{iftex} e \pkg{amsmath}, presentes em qualquer distribuição. Nenhum outro
+    pacote, nenhum programa externo, nenhum acesso à rede.
+\end{itemize}
+
+\subsection{Arquivos}
+O pacote é formado pelo \code{luanumsolve.sty} e por dez módulos Lua
+(\code{luanumsolve\_*.lua}), que precisam ficar juntos. Cada camada só depende das que estão
+abaixo dela:
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.5\linewidth}@{}}
+\toprule
+Arquivo & Papel \\
+\midrule
+\code{luanumsolve.sty} & comandos e opções do \LaTeX \\
+\code{luanumsolve\_bridge.lua} & ponto de entrada: executa cada cálculo e guarda os resultados \\
+\code{luanumsolve\_input.lua} & leitura de opções, matrizes, vetores e métodos \\
+\code{luanumsolve\_output.lua} & formatação e publicação dos resultados no \TeX \\
+\code{luanumsolve\_direct\_solvers.lua} & Gauss e LU \\
+\code{luanumsolve\_iterative\_solvers.lua} & Jacobi, Gauss-Seidel, SOR, SSOR \\
+\code{luanumsolve\_equations.lua} & bisseção e Newton \\
+\code{luanumsolve\_complex\_systems.lua} & sistemas lineares complexos \\
+\code{luanumsolve\_expressions.lua} & leitura de expressões (\code{x\^{}2 = 2}, \code{3+2i}) \\
+\code{luanumsolve\_complex.lua} & aritmética complexa e funções elementares \\
+\code{luanumsolve\_utils.lua} & constantes, valores padrão e utilitários \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Onde colocar os arquivos}
+\begin{description}
+  \item[Na pasta do documento.] A forma mais simples: copie o \code{.sty} e os \code{.lua} para a
+    mesma pasta do seu \texttt{.tex}. Serve para um trabalho isolado.
+  \item[No Overleaf.] Envie o \code{.sty} e os \code{.lua} para o projeto (na raiz, junto do documento
+    principal) e, em \emph{Menu $\to$ Settings $\to$ Compiler}, escolha \textbf{LuaLaTeX}.
+  \item[Para todos os seus documentos.] Copie os arquivos para a árvore pessoal do \TeX, em
+    \code{<TEXMFHOME>/tex/lualatex/luanumsolve/}. O comando
+    \code{kpsewhich -var-value TEXMFHOME} mostra onde fica \code{<TEXMFHOME>}. No \TeX~Live não é
+    preciso mais nada. No MiK\TeX, registre a pasta como \emph{root} no MiK\TeX{} Console
+    (\emph{Settings $\to$ Directories}) e atualize a base de nomes de arquivos
+    (\emph{Tasks $\to$ Refresh file name database}).
+\end{description}
+
+Para conferir a instalação, compile o \code{exemplo.tex} que acompanha o pacote:
+\begin{codigo}
+lualatex exemplo.tex
+\end{codigo}
+
+\subsection{Carregando o pacote}
+\begin{sintaxe}
+\cs{usepackage}\oarg{opções}\texttt{\{luanumsolve\}}
+\end{sintaxe}
+As \meta{opções} são as da seção~\ref{sec:opcoes}, no formato \code{chave=valor}. O pacote
+carrega o \pkg{amsmath}. Foi testado no Lua\LaTeX{} (Lua 5.3); o código Lua evita os recursos
+exclusivos dessa versão, para poder carregar também no LuaJIT\LaTeX{}.
+
+% ================================================================== 3
+\section{Primeiros passos}\label{sec:tutorial}
+
+Todo cálculo segue o mesmo roteiro: \emph{resolver} com um nome (o identificador),
+\emph{mostrar} o resultado usando esse nome e, se quiser, \emph{consultar o diagnóstico}.
+
+\paragraph{1. Resolver.} O comando recebe o identificador, a matriz e o vetor do lado direito. As
+colunas são separadas por vírgulas e as linhas por ponto e vírgula:
+\[
+\begin{cases} 8x_1 - 6x_2 = 10\\ -6x_1 + 10x_2 = 0 \end{cases}
+\qquad\longrightarrow\qquad
+\texttt{\textbackslash solveSystem\{malhas\}\{8,-6; -6,10\}\{10, 0\}}
+\]
+O comando não imprime nada; ele só guarda o resultado com o nome \code{malhas}.
+
+\paragraph{2. Mostrar.} Há uma forma para cada situação:
+\begin{exemplo}
+\solveSystem{malhas}{8,-6; -6,10}{10, 0}
+Vetor: $\getSolution{malhas}$
+
+Lista: $\getSolutionList{malhas}$
+
+Só $x_2$: $\getSolutionValue{malhas}{2}$
+\end{exemplo}
+
+\paragraph{3. Verificar.} O código \code{ok} indica sucesso; o recíproco do número de condição
+(\emph{rcond}) indica quão sensível é o sistema (perto de 1 é ótimo; perto de $10^{-16}$ é
+péssimo):
+\begin{exemplo}
+Situação: \getResultStatus{malhas}
+(\texttt{\getResultCode{malhas}}).
+
+rcond $= \getSystemRCond{malhas}$
+\end{exemplo}
+
+\paragraph{4. Reutilizar.} O valor completo de cada componente é obtido com \cs{calcSolutionValue} e
+pode entrar em outra conta, por exemplo no \cs{fpeval} do \LaTeX:
+\begin{exemplo}
+Potência em $R_3 = \SI{6}{\ohm}$:
+\[ P = 6\,(i_1-i_2)^2 =
+\fpeval{round(6*(\calcSolutionValue{malhas}{1}
+  - \calcSolutionValue{malhas}{2})^2, 3)}
+\text{ W} \]
+\end{exemplo}
+
+Com isso já se usa o pacote. As seções seguintes detalham cada parte.
+
+% ================================================================== 4
+\section{Como escrever os dados}\label{sec:entrada}
+
+\subsection{Matrizes e vetores}
+\begin{itemize}
+  \item Colunas separadas por \textbf{vírgula} e linhas por \textbf{ponto e vírgula}:
+    \code{1,2,3; 4,5,6; 7,8,10}. Um ponto e vírgula no fim é aceito.
+  \item A matriz precisa ser \textbf{quadrada}; a ordem do sistema é deduzida do número de
+    linhas.
+  \item O vetor do lado direito usa vírgulas: \code{1, 2, 3}.
+  \item Espaços e quebras de linha são ignorados, então uma matriz grande pode ocupar várias
+    linhas do código-fonte. \textbf{Não deixe linhas em branco} dentro do argumento.
+\end{itemize}
+
+\begin{codigo}
+\solveSystem{grande}{
+   4, -1,  0,  0;
+  -1,  4, -1,  0;
+   0, -1,  4, -1;
+   0,  0, -1,  4}{1, 2, 3, 4}
+\end{codigo}
+
+\subsection{Números, frações e expressões}
+Em sistemas reais, cada entrada da matriz, do lado direito, da solução de referência e das triplas
+esparsas é um número ou uma expressão constante:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Aceito & Exemplo & Observação \\
+\midrule
+inteiro e decimal & \code{3}, \code{-2.5}, \code{.75} & separador decimal é o \textbf{ponto} \\
+notação científica & \code{6.02e23}, \code{1E-9} & \\
+sinal de menos tipográfico & \code{−3} (U+2212) & convertido para \code{-} \\
+fração & \code{1/3}, \code{-5/12} & calculada em dupla precisão \\
+expressão & \code{sqrt(2)}, \code{2pi}, \code{cos(pi/3)} & tabela~\ref{tab:funcoes} \\
+\midrule
+Recusado & Exemplo & Motivo \\
+\midrule
+vírgula decimal & \code{2,5} & a vírgula separa colunas \\
+hexadecimal & \code{0x10} & ambíguo para o leitor \\
+variáveis e \code{i} & \code{x}, \code{2i} & não são constantes reais \\
+valor indefinido & \code{1/0}, \code{sqrt(-1)} & zero no divisor, fora do domínio \\
+\bottomrule
+\end{tabular}
+\end{center}
+Uma fração é calculada como divisão em ponto flutuante: \code{1/3} vale $0{,}333\ldots3$, com
+16 algarismos, e não $1/3$ exato. Para o sistema, isso equivale a digitar o decimal com todos os
+algarismos. Uma entrada inválida não interrompe a compilação: o cálculo recebe o código
+\cod{input} (ou \cod{dimension}, se o problema for de tamanho) e a mensagem indica linha, coluna
+e o motivo.
+
+\begin{exemplo}
+% matriz de Hilbert 3x3 digitada com frações
+\solveSystem{hb}{1, 1/2, 1/3;
+  1/2, 1/3, 1/4; 1/3, 1/4, 1/5}{11/6, 13/12, 47/60}
+$x = \getSolution{hb}$
+\end{exemplo}
+
+\subsection{Macros dentro dos argumentos}
+Os argumentos são expandidos antes da leitura. Assim, um valor pode vir de uma macro ou de outro
+cálculo:
+\begin{exemplo}
+\newcommand{\Rum}{12}
+\solveSystem{m}{\Rum,-4; -4,10}{24,0}
+$\getSolutionList{m}$
+\end{exemplo}
+
+\subsection{Identificadores}\label{sec:id}
+O identificador é o nome do cálculo. Ele pode ter letras sem acento, algarismos e os caracteres
+\code{@ : \_ -}, e não pode começar com algarismo: \code{sys1}, \code{malha-A},
+\code{ex:3} são válidos. Usar de novo o mesmo identificador substitui o resultado anterior.
+
+% ================================================================== 5
+\section{Referência dos comandos}\label{sec:comandos}
+
+\subsection{Como os comandos são nomeados}
+Os nomes seguem um padrão, \cs{}\meta{verbo}\meta{Objeto}\meta{Propriedade}, e cada verbo tem um
+só sentido:
+\begin{center}
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+Verbo & Sentido \\
+\midrule
+\code{solve} & resolve um sistema ou uma equação e guarda o resultado num identificador \\
+\code{compute} & calcula algo que não é solução de um problema (a inversa) \\
+\code{prepare}, \code{clear} & guarda um sistema para reaproveitar; descarta o que foi guardado \\
+\code{get} & \emph{exibe} um valor, formatado (precisão, zeros, forma polar) \\
+\code{calc} & devolve o \emph{valor cru}, para entrar em outra conta (expansível) \\
+\code{If}\dots\code{TF} & escolhe um de dois textos conforme uma condição \\
+\bottomrule
+\end{tabular}
+\end{center}
+As consultas dizem sobre o que perguntam: \code{Solution} (a resposta), \code{System} (a matriz:
+classe, posto, determinante, condicionamento, estrutura), \code{Method} (a execução: iterações,
+$\omega$, tempos) e \code{Result} (a situação do cálculo como um todo). Os pares \code{get}/\code{calc}
+têm o mesmo nome: \cs{getSolutionValue} exibe o que \cs{calcSolutionValue} devolve cru.
+
+\subsection{Resolvendo sistemas lineares}
+
+\begin{sintaxe}
+\icmd{solveSystem}\oarg{chaves}\marg{id}\marg{matriz}\marg{vetor}
+\end{sintaxe}
+Resolve $Ax = b$ e guarda o resultado com o nome \meta{id}. Sem \meta{chaves}, usa a eliminação de
+Gauss com pivotamento parcial, equilíbrio da matriz, estimativa do condicionamento e refinamento
+iterativo automático (seção~\ref{sec:confianca}). As \meta{chaves} escolhem o método e os demais
+detalhes; qualquer opção da seção~\ref{sec:opcoes} também pode vir ali, e então vale só para esse
+cálculo:
+\begin{description}[font=\normalfont\ttfamily]
+  \item[method=\meta{método}] um dos nomes da tabela~\ref{tab:metodos}\iopt{method}, sem distinção de
+    maiúsculas. Padrão: \code{gauss}.
+  \item[reference=\{\meta{vetor}\}] solução conhecida\iopt{reference}, para o pacote calcular o erro
+    absoluto e relativo da resposta (útil em exercícios e comparações).
+  \item[tolerance, max-iterations, omega, initial-guess, \dots] as opções dos métodos iterativos
+    (tabela~\ref{tab:opcoes}).
+  \item[field=auto|real|complex] real ou complexo\iopt{field} (seção~\ref{sec:complexos}).
+  \item[format=dense|triples, size=\meta{n}] matriz dada pelas entradas não nulas\iopt{format}\iopt{size}
+    (seção~\ref{sec:esparsos}).
+\end{description}
+
+\begin{exemplo}
+\solveSystem[method=lu]{s}{2,1; 1,3}{3,5}
+\solveSystem[method=sor, omega=1.1,
+  tolerance=1e-12]{t}{4,1; 1,3}{1,2}
+$\getSolutionList{s}$
+
+SOR: \getMethodIterations{t} iterações
+\end{exemplo}
+
+Gauss e LU dão o mesmo resultado, bit a bit: a LU é a eliminação de Gauss que guarda os fatores. A
+diferença é didática (o nome registrado) e prática: num sistema preparado, a LU reaproveita a
+fatoração.
+
+\begin{table}[h]
+\centering
+\caption{Métodos para sistemas lineares.}\label{tab:metodos}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\meta{método} & Algoritmo & Tipo \\
+\midrule
+\code{gauss} & eliminação de Gauss com pivotamento parcial & direto \\
+\code{lu} & fatoração $PA = LU$ com pivotamento parcial & direto \\
+\code{cholesky} & fatoração $A = LL^T$ ($LL^H$); $A$ SPD (hermitiana def.\ positiva) & direto \\
+\code{jacobi} & Jacobi & iterativo \\
+\code{gauss-seidel} & Gauss-Seidel & iterativo \\
+\code{sor} & sobrerrelaxação sucessiva ($\omega$ automático ou fixo) & iterativo \\
+\code{ssor} & SOR simétrico & iterativo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cholesky.} Para matrizes simétricas definidas positivas (e, nos complexos, hermitianas
+definidas positivas), o método \code{cholesky} fatora $A = LL^T$ com cerca de metade das contas
+da LU e sem trocas de linha. Ele tem o mesmo diagnóstico da LU ($\mathrm{rcond}$, refinamento,
+\cod{illcond} e aviso de sensibilidade); o equilíbrio é simétrico ($D^{-1}AD^{-1}$), para não
+desfazer a simetria. Se a matriz não for simétrica ou não for definida positiva, o resultado é o
+código \cod{notspd}, e a mensagem indica a linha ou a coluna em que isso foi percebido; nesse caso,
+use a LU. Resolver de novo um sistema preparado reaproveita a fatoração.
+
+\begin{exemplo}
+\solveSystem[method=cholesky]{ch}{4,1,0; 1,4,1; 0,1,4}{5,6,5}
+$\getSolutionList{ch}$
+
+\solveSystem[method=cholesky]{ci}{1,2; 2,1}{3,3}
+\getResultStatus{ci}
+\end{exemplo}
+
+\begin{exemplo}
+\solveSystem[method=gauss-seidel]{gs}{4,1; 2,5}{1, 2}
+$\getSolutionList{gs}$, em
+\getMethodIterations{gs} iterações.
+\end{exemplo}
+
+Os métodos iterativos partem de $x^{(0)} = 0$ (ou da opção \key{initial-guess}) e param quando
+o resíduo relativo $\|b - Ax^{(k)}\|_\infty / \|b\|_\infty$ fica abaixo da tolerância. Se a
+diagonal tem zeros, o pacote tenta reordenar as linhas antes de começar (consulte
+\cs{getMethodPermuted}).
+
+\subsection{Sistemas preparados e esparsos}\label{sec:esparsos}
+
+Quando o mesmo sistema é resolvido por vários métodos, ou quando a matriz é grande e quase toda
+nula, vale a pena prepará-lo uma vez e resolvê-lo depois pelo nome.
+
+\begin{sintaxe}
+\icmd{prepareSystem}\oarg{chaves}\marg{sistema}\marg{matriz}\marg{vetor}\\
+\icmd{solvePreparedSystem}\oarg{chaves}\marg{id}\marg{sistema}\\
+\icmd{clearPreparedSystem}\marg{sistema}
+\end{sintaxe}
+\cs{prepareSystem} lê e guarda o sistema com o nome \meta{sistema}, sem resolvê-lo; aceita as
+chaves \key{reference}, \key{field}, \key{format} e \key{size}. \cs{solvePreparedSystem} o resolve
+com o \key{method} (e as opções) das \meta{chaves} e publica o resultado em \meta{id}; resolver de
+novo pela LU ou pelo Cholesky reaproveita a fatoração (\cs{getMethodFactorReused}). Um sistema
+complexo preparado é resolvido pelo caminho complexo, sem precisar dizer nada.
+\cs{clearPreparedSystem} descarta o sistema guardado.
+
+\paragraph{Forma esparsa.} Com \code{format=triples} e \code{size=}\meta{n}, a matriz
+$n\times n$ é dada só pelas entradas não nulas, como triplas \code{linha,coluna,valor} separadas
+por ponto e vírgula; uma coordenada repetida é recusada (código \cod{input}). A forma esparsa vale
+também em \cs{solveSystem}, para um cálculo só.
+
+\begin{exemplo}
+\prepareSystem[format=triples, size=5]{P}{
+  1,1,2; 1,2,-1;
+  2,1,-1; 2,2,2; 2,3,-1;
+  3,2,-1; 3,3,2; 3,4,-1;
+  4,3,-1; 4,4,2; 4,5,-1;
+  5,4,-1; 5,5,2}{1,0,0,0,1}
+\solvePreparedSystem[method=jacobi]{pj}{P}
+\solvePreparedSystem[method=sor]{ps}{P}
+Jacobi: \getMethodIterations{pj} it.
+
+SOR ($\omega=\getMethodOmega{ps}$):
+\getMethodIterations{ps} it.
+
+$x = \getSolution{ps}$
+\end{exemplo}
+
+\subsection{Sistemas complexos}\label{sec:complexos}
+
+Sistemas com coeficientes complexos, como os de circuitos em corrente alternada, usam os mesmos
+comandos: \cs{solveSystem}, \cs{prepareSystem} e \cs{computeInverse} reconhecem o sistema como
+complexo quando alguma entrada usa a unidade imaginária \code{i}, o símbolo \code{∠} ou uma
+função só dos complexos (\code{cis}, \code{conj}, \code{re}, \code{im}). A chave
+\code{field=complex} força o caminho complexo, e \code{field=real}, o real. Os métodos são os
+mesmos: \code{gauss}, \code{lu}, \code{cholesky} (para matrizes hermitianas definidas positivas),
+\code{jacobi}, \code{gauss-seidel}, \code{sor} e \code{ssor}. Cada entrada é uma \emph{expressão}: \code{3+2i}, \code{-i}, \code{2.5i}, \code{10*exp(i*pi/6)},
+\code{sqrt(2)/2}. A unidade imaginária é \code{i}; as constantes \code{pi} e \code{e} e as funções
+da tabela~\ref{tab:funcoes} estão disponíveis, e a multiplicação pode ficar implícita
+(\code{2i}, \code{3(1+i)}).
+
+\paragraph{Forma polar.} Um fasor pode ser escrito como $r\angle\theta$, com o símbolo \code{∠}
+(U+2220) e o ângulo \textbf{em graus}, como nas calculadoras de engenharia: \code{10∠30} e
+\code{10∠30°} são o mesmo número, e \code{10∠-45} também vale. Para um ângulo em radianos, use
+\code{cis(θ)} $= e^{i\theta}$, por exemplo \code{10*cis(pi/6)}. Fora do \code{∠}, o sufixo \code{°}
+e a constante \code{deg} $= \pi/180$ convertem graus em radianos: \code{cis(30deg)},
+\code{sin(30°)}.
+
+\begin{exemplo}
+\solveSystem{ca}{10+5i, -5i; -5i, 8-2i}{10∠30, 0}
+$x = \getSolution{ca}$
+\end{exemplo}
+
+\begin{nota}
+Gauss e LU complexos têm o mesmo diagnóstico dos reais: equilíbrio por potências de 2, $\mathrm{rcond}$
+(\cs{getSystemRCond}), fator de crescimento, refinamento iterativo, código \cod{illcond} e aviso de
+sensibilidade; as opções \key{equilibrate} e \key{refine} valem também para eles. Os métodos
+iterativos complexos têm o mesmo controle dos reais: critério de parada, detecção de divergência e
+de estagnação, \key{time-limit}, \key{initial-guess} (com valores complexos) e reordenação de
+linhas com zero na diagonal. O $\omega$ automático do SOR e do SSOR só é calculado para matrizes
+reais ou hermitianas ($A = A^H$); nas demais vale $\omega = 1$, a menos que você informe outro
+valor. Um sistema real resolvido com \code{field=complex} dá exatamente a mesma solução do caminho
+real.
+\end{nota}
+
+\paragraph{Sistemas complexos preparados.} Como os reais, um sistema complexo pode ser preparado
+uma vez e resolvido depois pelo nome, inclusive na forma esparsa, com triplas
+\code{linha,coluna,valor} em que o valor é uma expressão complexa. \cs{solvePreparedSystem} segue o
+caminho do sistema guardado, e resolver de novo pela LU reaproveita a fatoração
+(\cs{getMethodFactorReused} dá ``Sim'').
+
+\begin{exemplo}
+\prepareSystem{Z}{2+i, 1; 1, 3-i}{3+i, 4-i}
+\solvePreparedSystem[method=lu]{z1}{Z}
+\solvePreparedSystem[method=lu]{z2}{Z}
+$x = \getSolution{z2}$
+
+Fatoração reaproveitada:
+\getMethodFactorReused{z2}
+\end{exemplo}
+
+\subsection{Equações de uma variável}\label{sec:equacoes}
+
+\begin{sintaxe}
+\icmd{solveEquation}\oarg{chaves}\marg{id}\marg{equação}
+\end{sintaxe}
+Encontra uma raiz da \meta{equação}, escrita como $f$ (raiz de $f = 0$) ou com sinal de igual,
+\code{x\^{}2 = 2}. O método vem do dado que você fornece, e um dos dois é obrigatório:
+\begin{description}[font=\normalfont\ttfamily]
+  \item[interval=\{\meta{a}, \meta{b}\}] bisseção\iopt{interval}: raiz real em $[a, b]$, variável
+    \code{x}. É preciso que $f$ troque de sinal no intervalo. Os extremos podem ser expressões
+    (\code{pi/2}).
+  \item[start=\meta{z$_0$}] método de Newton\iopt{start} no plano complexo, a partir de $z_0$, variável
+    \code{z}; \code{derivative=\{}\meta{f'(z)}\code{\}}\iopt{derivative} é opcional.
+\end{description}
+As chaves \key{tolerance} e \key{max-iterations} valem para os dois; \key{method} não se aplica.
+
+\paragraph{Bisseção.} Cada passo divide o intervalo ao meio e guarda a metade em que $f$ troca de
+sinal; o erro cai pela metade a cada iteração.
+
+\begin{exemplo}
+% equacao de Kepler: E - e sen E = M
+\solveEquation[interval={0, pi}]{kep}{x - 0.3 sin(x) = 1}
+$E = \getSolution{kep}$ rad,
+\getMethodIterations{kep} passos.
+\end{exemplo}
+
+\paragraph{Newton.} A função e sua derivada usam a variável \code{z}. Pontos de partida diferentes
+podem levar a raízes diferentes.
+
+\textbf{A derivada é opcional.} Sem a chave \key{derivative}, o pacote calcula $f'(z)$ sozinho, por
+\emph{derivação automática}: a própria expressão de $f$ é percorrida aplicando as regras de
+derivação (soma, produto, quociente, potência, cadeia e a derivada de cada função). Não é uma
+aproximação por diferenças finitas; a derivada sai com a mesma precisão de $f$. As funções
+\code{abs}, \code{re}, \code{im} e \code{conj} não têm derivada no sentido complexo; com elas,
+informe $f'(z)$ (sem ela, o cálculo termina com o código \cod{input}).
+
+Um resíduo numericamente nulo só é aceito como raiz se não for um platô de \emph{underflow}. Por
+exemplo, $e^z = 0$ não tem raiz: a partir de $z_0 = 0$, o Newton chega a $z \approx -746$, onde
+$e^z$ arredonda para zero. Nesse caso o resultado é \cod{diverged}, e não uma raiz falsa.
+
+\begin{exemplo}
+% derivada informada e automatica
+\solveEquation[start=-1+i, derivative={3z^2}]{r1}{z^3 - 1}
+\solveEquation[start=-1-i]{r2}{z^3 - 1}
+\solveEquation[start=1]{r3}{exp(z) = 2+i}
+$z = \getSolution{r1}$
+
+$z = \getSolution{r2}$
+
+$e^z = 2+i$: $z = \getSolution{r3}$
+\end{exemplo}
+
+\begin{table}[h]
+\centering
+\caption{Funções e constantes nas expressões.}\label{tab:funcoes}
+\begin{tabular}{@{}p{0.26\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Operadores & \code{+ - * / \^{}}, parênteses e multiplicação implícita (\code{2x}, \code{3(x+1)}); nos complexos, \code{∠} (forma polar, ângulo em graus) \\
+Constantes & \code{pi}, \code{e}, \code{deg} ($\pi/180$); nos complexos, também \code{i} \\
+Sufixo & \code{°}: converte graus em radianos (\code{sin(30°)}) \\
+Funções reais & \code{sin cos tan asin acos atan sinh cosh tanh exp log sqrt abs} \\
+Funções complexas & \code{sin cos tan sinh cosh exp log sqrt abs re im conj cis} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exibindo o resultado}
+
+Todos os comandos desta seção produzem matemática e funcionam dentro ou fora de \code{\$\dots\$}.
+O número de algarismos significativos é o da opção \key{precision}; valores muito pequenos em
+relação aos demais aparecem como zero (opção \key{zero-threshold}). Os complexos aparecem na forma
+escolhida pela opção \key{complex-format}: retangular ($a + b\,\mathrm{i}$, o padrão), polar
+($r\angle\theta$) ou exponencial ($r\,e^{\mathrm{i}\theta}$), com o ângulo na unidade de
+\key{angle-unit} (graus, o padrão, ou radianos).
+
+\begin{sintaxe}
+\icmd{getSolution}\marg{id}\\
+\icmd{getSolutionList}\marg{id}\\
+\icmd{getSolutionValue}\marg{id}\marg{i}\\
+\icmd{getSolutionRe}\marg{id}\marg{i}\qquad
+\icmd{getSolutionIm}\marg{id}\marg{i}\\
+\icmd{getSolutionAbs}\marg{id}\marg{i}\qquad
+\icmd{getSolutionArg}\marg{id}\marg{i}\\
+\icmd{getSolution}\marg{id}
+\end{sintaxe}
+Vetor solução como coluna (\code{pmatrix}); lista $x_1 = \dots,\ x_2 = \dots$; componente $i$;
+parte real e imaginária do componente $i$; módulo e argumento do componente $i$ (o argumento na
+unidade de \key{angle-unit}); raiz de uma equação. Se o cálculo falhou, aparece um texto como
+``Solução não disponível'' no lugar.
+
+\begin{exemplo}
+\solveSystem[field=complex]{fz}{2, 0; 0, 1}{20∠-36.87, 3+4i}
+\luanumsolveSetup{complex-format=polar}
+$x = \getSolution{fz}$
+
+$|x_2| = \getSolutionAbs{fz}{2}$,
+$\arg x_2 = \getSolutionArg{fz}{2}$
+\end{exemplo}
+
+\begin{sintaxe}
+\icmd{setSolutionVector}\marg{\textbackslash nome}\marg{id}
+\end{sintaxe}
+Define a macro \meta{\textbackslash nome} com o vetor solução formatado, para usá-lo várias vezes.
+Por segurança, o pacote se recusa a redefinir um comando que já exista e que não tenha sido
+criado por ele (\cs{par}, \cs{section}\dots).
+
+\begin{exemplo}
+\setSolutionVector{\xm}{malhas}
+$A\,\xm = b$, com $\xm$ em ampères.
+\end{exemplo}
+
+\subsection{Encadeando cálculos}\label{sec:encadeamento}
+
+\begin{sintaxe}
+\icmd{calcSolutionValue}\marg{id}\marg{i}\\
+\icmd{calcSolutionRe}\marg{id}\marg{i}\qquad\icmd{calcSolutionIm}\marg{id}\marg{i}\\
+\icmd{calcSolutionAbs}\marg{id}\marg{i}\qquad\icmd{calcSolutionArg}\marg{id}\marg{i}\\
+\icmd{calcSolutionSize}\marg{id}
+\end{sintaxe}
+\cs{calcSolutionValue} devolve o componente $i$ com 17 algarismos significativos, o suficiente para
+reproduzir exatamente o número calculado; complexos saem como \code{a+bi}. \cs{calcSolutionRe} e
+\cs{calcSolutionIm} devolvem as partes; \cs{calcSolutionAbs} e \cs{calcSolutionArg}, o módulo e o
+argumento (em graus ou em radianos, conforme \key{angle-unit}). \cs{calcSolutionSize} dá o número
+de componentes. Todos são \emph{expansíveis}: podem ser usados dentro de \cs{fpeval}, de \cs{num}
+do \pkg{siunitx} e de outro cálculo do pacote.
+
+\begin{exemplo}
+\solveSystem{a}{2,1; 1,3}{3, 5}
+% a solucao de a vira o lado
+% direito de b (dobrada)
+\solveSystem{b}{4,0; 0,2}{\fpeval{2*\calcSolutionValue{a}{1}},
+   \calcSolutionValue{a}{2}}
+Valor cru: $\calcSolutionValue{a}{1}$
+
+Arredondado: $\num[round-mode=places,
+  round-precision=2]{\calcSolutionValue{a}{1}}$
+
+Encadeado: $\getSolutionList{b}$
+\end{exemplo}
+
+Como a matriz real só aceita números, contas com valores de outro cálculo devem ser feitas com
+\cs{fpeval}, como no lado direito de \code{b} acima; uma expressão como
+\code{\textbackslash calcSolutionValue\{a\}\{1\}*2} seria recusada com o código \cod{input}.
+
+\paragraph{Valor indisponível.} Se o cálculo de origem falhou, ou se o índice não existe,
+\cs{calcSolutionValue} imprime ``N/D'' no texto e registra um aviso. Dentro de outro cálculo, o pacote
+reconhece a referência quebrada e recusa a entrada com o código \cod{input}, citando a origem:
+\begin{exemplo}
+\luanumsolveSetup{warnings=false}
+\solveSystem{z}{1,2; 2,4}{1,2}
+\solveSystem{w}{1,0; 0,1}{\calcSolutionValue{z}{1}, 1}
+$x = \calcSolutionValue{z}{1}$
+
+\getResultStatus{w}
+\end{exemplo}
+
+\subsection{Classificação, determinante e inversa}\label{sec:classificacao}
+
+\begin{sintaxe}
+\icmd{getSystemClass}\marg{id}\qquad\icmd{getSystemRank}\marg{id}\qquad\icmd{getSystemRankAug}\marg{id}\\
+\icmd{getSystemFreeVariables}\marg{id}\qquad\icmd{getSystemRankExact}\marg{id}
+\end{sintaxe}
+Nos métodos diretos (Gauss, LU e Cholesky), reais e complexos, o pacote classifica o sistema pelo posto, como no
+teorema de Rouché--Capelli: \textbf{determinado} se o posto de $A$ é $n$; \textbf{indeterminado} se
+o posto de $A$ é igual ao da matriz aumentada $[A\,|\,b]$, mas menor que $n$ (há
+$n - \text{posto}$ variáveis livres); \textbf{impossível} se o posto de $[A\,|\,b]$ é maior. Os dois
+últimos casos continuam com o código \cod{singular}, para não quebrar cálculos encadeados, mas a
+classificação aparece na mensagem e em \cs{getSystemClass}.
+
+\begin{exemplo}
+\solveSystem{ind}{1,2; 2,4}{3, 6}
+\solveSystem{imp}{1,2; 2,4}{3, 7}
+Primeiro: \getSystemClass{ind}
+(posto \getSystemRank{ind},
+\getSystemFreeVariables{ind} variável livre).
+
+Segundo: \getSystemClass{imp}
+(posto de $A$ = \getSystemRank{imp},
+de $[A\,|\,b]$ = \getSystemRankAug{imp}).
+\end{exemplo}
+
+Quando todas as entradas de $A$ e $b$ são inteiras (nos complexos, inteiras gaussianas: $a + bi$ com
+$a$ e $b$ inteiros), o posto é calculado \textbf{exatamente}, por
+eliminação sem frações (algoritmo de Bareiss), sem nenhum arredondamento, enquanto os valores
+intermediários ficam abaixo de $2^{50}$; \cs{getSystemRankExact} imprime ``Sim''. Nos demais casos (frações, decimais, expressões), o posto é \textbf{numérico}: um
+pivô menor que $n\varepsilon$ vezes o maior elemento conta como zero, e a mensagem diz ``posto
+numérico''. Um sistema muito mal condicionado pode então ser classificado como indeterminado embora,
+matematicamente, seja determinado: é a mesma fronteira do código \cod{singular}
+(seção~\ref{sec:confianca}).
+
+\begin{sintaxe}
+\icmd{getSystemDet}\marg{id}\qquad\icmd{calcSystemDet}\marg{id}\qquad\icmd{getSystemDetExact}\marg{id}\\
+\icmd{getSystemCond}\marg{id}
+\end{sintaxe}
+\cs{getSystemDet} exibe o determinante de $A$, e \cs{calcSystemDet} devolve o valor cru, expansível, como
+\cs{calcSolutionValue}. Com entradas inteiras e $n \le 12$, o determinante é exato (um inteiro); nos demais
+casos, sai da fatoração LU (produto dos pivôs). Um determinante fora da faixa do ponto flutuante
+aparece como $m \times 10^k$. \cs{getSystemCond} exibe o número de condição estimado,
+$\kappa_1 \approx 1/\text{rcond}$.
+
+O determinante \emph{não} mede a proximidade da singularidade: $10^{-10} I$ de ordem 10 tem
+determinante $10^{-100}$ e é perfeitamente condicionada ($\kappa = 1$); no exemplo abaixo, de ordem
+2, o determinante é $10^{-20}$ e $\kappa$ continua 1. Quem diz quantos algarismos se perdem é o
+número de condição.
+
+\begin{exemplo}
+\solveSystem{dp}{1e-10, 0;
+  0, 1e-10}{1, 1}
+$\det = \getSystemDet{dp}$,
+$\kappa \approx \getSystemCond{dp}$
+
+\solveSystem{dz}{2,1; 1,3}{3,4}
+$\det = \getSystemDet{dz}$ (exato:
+\getSystemDetExact{dz})
+\end{exemplo}
+
+\begin{sintaxe}
+\icmd{computeInverse}\oarg{chaves}\marg{id}\marg{A}\\
+\icmd{getInverse}\marg{id}\qquad\icmd{getInverseValue}\marg{id}\marg{i}\marg{j}\qquad
+\icmd{calcInverseValue}\marg{id}\marg{i}\marg{j}\qquad\icmd{calcInverseSize}\marg{id}
+\end{sintaxe}
+Calcula $A^{-1}$ pela LU, resolvendo $A x = e_j$ para cada coluna, com o mesmo diagnóstico e o
+mesmo refinamento dos sistemas. Uma matriz complexa (reconhecida como nos sistemas, ou com \code{field=complex}) é invertida do mesmo modo
+(entradas como nos sistemas complexos, inclusive na forma polar); a exibição segue a opção
+\key{complex-format}. \cs{getInverse} exibe a matriz, \cs{getInverseValue} um
+elemento, e \cs{calcInverseValue} devolve o elemento cru; \cs{calcInverseSize} dá a ordem da
+inversa (0 se não houver). O resultado também tem determinante,
+número de condição e o resíduo $\max|AX - I|$ (\cs{getMethodResidual}). Uma matriz singular dá
+\cod{singular}, com o posto na mensagem.
+
+\begin{exemplo}
+\computeInverse{inv}{4,7; 2,6}
+$A^{-1} = \getInverse{inv}$,
+$\det A = \getSystemDet{inv}$
+
+\computeInverse[field=complex]{cinv}{1+i, 2; i, 3-i}
+$Z^{-1} = \getInverse{cinv}$,
+$\det Z = \getSystemDet{cinv}$
+\end{exemplo}
+
+Para resolver um sistema, prefira os métodos de solução: calcular $x = A^{-1}b$ exige resolver $n$
+sistemas em vez de um e costuma perder mais algarismos.
+
+\subsection{Diagnóstico}
+
+\begin{sintaxe}
+\icmd{getResultCode}\marg{id}\qquad\icmd{getResultStatus}\marg{id}\qquad\icmd{getMethodName}\marg{id}\\
+\icmd{IfSolvedTF}\marg{id}\marg{se sim}\marg{se não}
+\end{sintaxe}
+Código de situação (tabela~\ref{tab:codigos}), mensagem descritiva e nome do método.
+\cs{IfSolvedTF} escolhe um texto conforme haja ou não solução utilizável; como os três anteriores,
+é expansível (serve dentro de \cs{edef} ou de outro teste). Note que um sistema \cod{illcond}
+\emph{tem} solução (o teste dá ``sim''); para distinguir, use o código.
+
+\begin{exemplo}
+\solveSystem[method=jacobi]{dv}{1,2; 3,1}{3,4}
+\IfSolvedTF{dv}
+  {Resolvido.}
+  {Falhou: \getResultStatus{dv}
+   (\texttt{\getResultCode{dv}}).}
+\end{exemplo}
+
+\begin{sintaxe}
+\icmd{getResultValue}\marg{id}\marg{campo}
+\end{sintaxe}
+Valor numérico de um indicador, formatado. Os \meta{campos} válidos estão na
+tabela~\ref{tab:campos}; para os mais usados há atalhos com nome próprio.
+
+\begin{table}[h]
+\centering\small
+\caption{Campos de \cs{getResultValue} e atalhos.}\label{tab:campos}
+\begin{tabular}{@{}lp{0.34\linewidth}l@{}}
+\toprule
+\meta{campo} & Significado & Atalho \\
+\midrule
+\code{rcond} & recíproco do número de condição estimado ($\approx 1/\kappa_1$) & \icmd{getSystemRCond} \\
+\code{cond} & número de condição estimado, $1/\text{rcond}$ & \icmd{getSystemCond} \\
+\code{det} & determinante de $A$ (métodos diretos) & \icmd{getSystemDet} \\
+\code{rank} & posto de $A$ & \icmd{getSystemRank} \\
+\code{rank\_aug} & posto de $[A\,|\,b]$ & \icmd{getSystemRankAug} \\
+\code{backward\_error} & erro retroativo $\|r\| / (\|A\|\|x\| + \|b\|)$ & \icmd{getMethodBackwardError} \\
+\code{residual} & norma do resíduo $\|b - Ax\|_\infty$ & \icmd{getMethodResidual} \\
+\code{growth} & fator de crescimento da eliminação & \icmd{getMethodGrowth} \\
+\code{swaps} & trocas de linha no pivotamento & \icmd{getMethodSwaps} \\
+\code{refine\_steps} & passos de refinamento iterativo & \icmd{getMethodRefineSteps} \\
+\code{iterations} & iterações (métodos iterativos, bisseção, Newton) & \icmd{getMethodIterations} \\
+\code{omega} & $\omega$ usado no SOR/SSOR & \icmd{getMethodOmega} \\
+\code{rho} & taxa de convergência observada & \icmd{getMethodRho} \\
+\code{rho\_jacobi} & raio espectral de Jacobi estimado & \icmd{getMethodRhoJacobi} \\
+\code{absolute\_error} & erro absoluto contra a \meta{referência} & \icmd{getMethodAbsoluteError} \\
+\code{relative\_error} & erro relativo contra a \meta{referência} & \icmd{getMethodRelativeError} \\
+\code{dimension} & ordem do sistema & \icmd{getSystemDimension} \\
+\code{nnz}, \code{density} & elementos não nulos e densidade & \icmd{getSystemNNZ}, \icmd{getSystemDensity} \\
+\code{time} & tempo de CPU do método (s) & \icmd{getMethodTime} \\
+\code{setup\_time} & tempo de leitura e preparo (s) & \icmd{getMethodSetupTime} \\
+\code{total\_time} & tempo total do comando (s) & \icmd{getMethodTotalTime} \\
+\code{memory} & variação da memória do Lua (KB) & \icmd{getMethodMemory} \\
+\code{sampled\_peak\_memory} & maior incremento de memória observado (KB) & \icmd{getMethodSampledPeakMemory} \\
+\code{retained\_memory} & memória retida após coleta (KB) & \icmd{getMethodRetainedMemory} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Outros atalhos imprimem ``Sim''/``Não'' ou texto: \icmd{getSystemDominance} (diagonal
+estritamente dominante), \icmd{getMethodPermuted} (linhas reordenadas para tirar zeros da
+diagonal), \icmd{getMethodStorage} (\code{dense} ou \code{csr}), \icmd{getMethodCacheHit}
+(sistema reaproveitado da chamada anterior) e \icmd{getMethodFactorReused} (fatoração LU
+reaproveitada).
+
+\begin{sintaxe}
+\icmd{getResultTable}\marg{id}
+\end{sintaxe}
+Tabela com todos os indicadores de um cálculo, útil para conferência e para apêndices. Indicadores
+que não se aplicam ao método aparecem como N/D.
+
+\subsection{Controle}
+
+\begin{sintaxe}
+\icmd{luanumsolveSetup}\marg{opções}\\
+\icmd{clearResult}\marg{id}\\
+\icmd{clearSystemCache}
+\end{sintaxe}
+\cs{luanumsolveSetup} altera opções (seção~\ref{sec:opcoes}) a partir daquele ponto, respeitando
+grupos: dentro de um ambiente ou de \code{\{\dots\}}, a mudança vale só ali.
+\cs{clearResult} apaga um resultado (o código passa a ser \cod{cleared} e
+\cs{calcSolutionValue} passa a dar N/D). \cs{clearSystemCache} esquece o último sistema lido; o pacote
+guarda esse sistema para não reler a mesma matriz quando ela é resolvida por métodos diferentes em
+sequência.
+
+% ================================================================== 6
+\section{Opções}\label{sec:opcoes}
+
+As opções podem ser dadas em três lugares: ao carregar o pacote, valendo para o documento
+inteiro; com \cs{luanumsolveSetup}, valendo a partir daquele ponto (e só dentro do grupo atual); e
+no argumento opcional de um comando, valendo só para aquele cálculo. Toda chave vale nos três:
+\begin{codigo}
+\usepackage[precision=6, refine=on]{luanumsolve}
+...
+\luanumsolveSetup{tolerance=1e-12, max-iterations=500}
+\solveSystem[method=sor, omega=1.2]{s}{...}{...}
+\end{codigo}
+
+\begin{center}
+\small
+\begin{longtable}{@{}>{\ttfamily}l>{\ttfamily}l>{\ttfamily}lp{0.35\linewidth}@{}}
+\toprule
+\normalfont Opção & \normalfont Valores & \normalfont Padrão & Efeito \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textit{O que resolver (em geral, no próprio comando)}}\\
+method & tabela~\ref{tab:metodos} & gauss & método de \cs{solveSystem} e \cs{solvePreparedSystem} \\
+reference & vetor & vazio & solução conhecida, para os erros absoluto e relativo \\
+field & auto, real, complex & auto & real ou complexo; \code{auto} decide pela entrada \\
+format & dense, triples & dense & matriz completa ou só as entradas não nulas \\
+size & inteiro & vazio & ordem do sistema, obrigatória com \code{format=triples} \\
+interval & \{a, b\} & vazio & \cs{solveEquation} por bisseção \\
+start & número & vazio & \cs{solveEquation} pelo método de Newton, a partir desse ponto \\
+derivative & expressão & vazio & $f'(z)$ no Newton; vazio: derivação automática \\
+\multicolumn{4}{@{}l}{\textit{Exibição}}\\
+precision\iopt{precision} & 1 a 17 & 12 & algarismos significativos exibidos \\
+zero-threshold\iopt{zero-threshold} & $[0, 1)$ & 1e-14 & partes com $|p| \le \tau\|x\|_\infty$ aparecem como 0; não afeta \cs{calcSolutionValue} \\
+complex-format\iopt{complex-format} & rect, polar, exp & rect & forma de exibir complexos: $a+b\,\mathrm{i}$, $r\angle\theta$ ou $r\,e^{\mathrm{i}\theta}$ \\
+angle-unit\iopt{angle-unit} & deg, rad & deg & unidade do ângulo na exibição e em \cs{calcSolutionArg} \\
+\multicolumn{4}{@{}l}{\textit{Métodos diretos}}\\
+refine\iopt{refine} & auto, on, off & auto & refinamento iterativo; \code{auto} refina quando rcond $< 10^{-3}$ \\
+equilibrate\iopt{equilibrate} & none, row, both & both & equilíbrio por potências de 2 (linhas, ou linhas e colunas) \\
+max-dimension\iopt{max-dimension} & inteiro & 2000 & maior ordem aceita em matriz densa \\
+\multicolumn{4}{@{}l}{\textit{Métodos iterativos e equações}}\\
+tolerance\iopt{tolerance} & número $> 0$ & 1e-10 & tolerância do critério de parada \\
+max-iterations\iopt{max-iterations} & inteiro & 10000 & limite de iterações \\
+residual-mode\iopt{residual-mode} & relative, absolute & relative & critério relativo ou absoluto \\
+omega\iopt{omega} & auto ou $(0,2)$ & auto & $\omega$ do SOR/SSOR; um valor fixo vale também para o Jacobi (Jacobi ponderado). Fora de $(0,2)$: código \cod{input} \\
+initial-guess\iopt{initial-guess} & vetor & vazio & chute inicial $x^{(0)}$ (vazio: zero) \\
+time-limit\iopt{time-limit} & segundos & 0 & tempo máximo de CPU dos métodos iterativos; 0 = sem limite \\
+max-sparse-dimension\iopt{max-sparse-dimension} & inteiro & 1000000 & maior ordem de sistema esparso \\
+\multicolumn{4}{@{}l}{\textit{Mensagens e reprodutibilidade}}\\
+warnings\iopt{warnings} & true, false & true & avisos no \code{.log} quando um cálculo falha ou é sensível \\
+strict\iopt{strict} & true, false & false & falha sem solução vira \emph{erro} de compilação \\
+deterministic\iopt{deterministic} & true, false & false & omite tempos e memória, para que o PDF não mude entre compilações \\
+memory-profile\iopt{memory-profile} & true, false & false & coleta de lixo antes e depois, para medir a memória retida \\
+\bottomrule
+\label{tab:opcoes}
+\end{longtable}
+\end{center}
+
+\begin{nota}[Tolerâncias muito pequenas]
+Tolerâncias abaixo de $4\varepsilon \approx 8{,}9\times10^{-16}$ não podem ser atingidas em
+precisão dupla; o pacote as eleva a $4\varepsilon$ e avisa no \code{.log}.
+\end{nota}
+
+% ================================================================== 7
+\section{Confiabilidade dos resultados}\label{sec:confianca}
+
+Esta seção explica o que o pacote verifica em cada cálculo e como interpretar o diagnóstico. Ela
+também serve de material de apoio para disciplinas de cálculo numérico.
+
+\subsection{Códigos de situação}
+
+\begin{table}[h]
+\centering\small
+\caption{Códigos devolvidos por \cs{getResultCode}.}\label{tab:codigos}
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+Código & Significado \\
+\midrule
+\cod{ok} & resolvido. Pode vir acompanhado de um \emph{aviso de sensibilidade} (seção~\ref{sec:sensivel}) \\
+\cod{illcond} & resolvido, mas o sistema é tão mal condicionado que a solução pode não ter nenhum algarismo correto \\
+\cod{singular} & a matriz é singular: o sistema não tem solução única; a mensagem e \cs{getSystemClass} dizem se é indeterminado ou impossível \\
+\cod{diverged} & o método iterativo diverge para esta matriz \\
+\cod{stagnated} & o método parou de progredir antes de atingir a tolerância \\
+\cod{limit} & atingiu \key{max-iterations} sem convergir \\
+\cod{timeout} & atingiu \key{time-limit} \\
+\cod{zerodiag} & há zero na diagonal e não foi possível reordenar as linhas \\
+\cod{badomega} & $\omega$ inválido obtido no próprio cálculo (verificação interna; um $\omega$ fora de $(0, 2)$ informado pelo usuário dá \cod{input}) \\
+\cod{nonfinite} & surgiu infinito ou NaN no cálculo (por exemplo, polo da função) \\
+\cod{input} & entrada inválida: texto não numérico, opção inválida, valor indisponível \\
+\cod{dimension} & tamanhos incompatíveis: matriz não quadrada, vetor com tamanho errado \\
+\cod{notspd} & Cholesky em matriz que não é simétrica (hermitiana) ou não é definida positiva; use LU \\
+\cod{cleared} & resultado apagado por \cs{clearResult} \\
+\cod{error} & erro interno do pacote. Por favor, relate, com o trecho que o provocou \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Como um sistema direto é resolvido}
+Gauss, LU e Cholesky passam pelas mesmas etapas, nos sistemas reais e nos complexos:
+\begin{enumerate}
+  \item \textbf{Equilíbrio.} Linhas e colunas são multiplicadas por potências de 2 para que as
+    entradas fiquem em escalas parecidas. Potências de 2 não introduzem erro de arredondamento.
+    No Cholesky o equilíbrio é simétrico ($D^{-1}AD^{-1}$), para não desfazer a simetria, e não
+    há troca de linhas.
+  \item \textbf{Eliminação com pivotamento parcial.} Em cada coluna, a linha com o maior pivô sobe;
+    assim um pivô nulo ou minúsculo não estraga a conta. Um pivô numericamente nulo encerra com
+    \cod{singular}, e a mensagem diz em que coluna.
+  \item \textbf{Estimativa do condicionamento.} O \emph{rcond}, uma estimativa barata de
+    $1/\kappa_1$ pelo método de Hager e Higham, mede a sensibilidade do sistema. Ele se refere à
+    matriz já equilibrada, que é a que o pacote fatora (o LAPACK faz o mesmo na rotina
+    \code{xGESVX}). Por isso, numa matriz com escalas muito diferentes, o rcond do pacote pode ser
+    bem maior que o \code{rcond(A)} do Octave, sem que isso seja um engano: o equilíbrio de fato
+    tornou o sistema mais fácil.
+  \item \textbf{Refinamento iterativo.} Com \key{refine=auto}, se rcond $< 10^{-3}$ o pacote
+    calcula o resíduo com precisão estendida e corrige a solução (até 3 passos). Em sistemas
+    mal condicionados, mas com dados exatos, isso recupera quase todos os algarismos.
+  \item \textbf{Classificação.} \cod{illcond} se rcond $< \varepsilon \approx 2{,}2\times10^{-16}$;
+    \cod{ok} nos demais casos, com aviso se o sistema for sensível.
+\end{enumerate}
+
+\subsection{Número de condição, na prática}
+O número de condição $\kappa$ diz quanto um erro relativo nos dados pode ser ampliado na
+resposta. Como o computador guarda cerca de 16 algarismos ($u \approx 1{,}1\times10^{-16}$),
+uma regra útil é: \textbf{perdem-se cerca de $\log_{10}\kappa$ algarismos}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+$\kappa\cdot u$ & Situação & Código & Exemplo \\
+\midrule
+$< 0{,}01$ & confiável & \cod{ok} & quase todos os sistemas de exercícios \\
+$0{,}01$ a $\approx 1$ & sensível & \cod{ok} + aviso & Hilbert $11\times11$ \\
+$\approx 1$ ou mais & sem algarismo garantido & \cod{illcond} & Hilbert $12\times12$ \\
+pivô nulo & sem solução única & \cod{singular} & linhas proporcionais \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{O aviso de sensibilidade}\label{sec:sensivel}
+Bibliotecas profissionais (LAPACK, Octave, NumPy) só avisam quando não resta nenhum algarismo
+garantido. Para estudantes isso é pouco: entre ``tudo certo'' e ``nada certo'' há uma faixa em
+que a resposta é exata para os números \emph{que o computador guardou}, mas um arredondamento
+mínimo nos dados muda muito o resultado. Nessa faixa o \pkg{luanumsolve} mantém o código
+\cod{ok}, para não interromper cálculos encadeados, e escreve no \code{.log} quanto a solução
+pode variar.
+
+\begin{exemplo}
+\solveSystem{qs}{1,1; 1,1.000000000000001}{2, 2.000000000000001}
+$x = \getSolution{qs}$
+
+rcond $= \getSystemRCond{qs}$,
+código \texttt{\getResultCode{qs}}
+\end{exemplo}
+
+Quem escreveu esse sistema esperava $x = (1, 1)$. Mas $10^{-15}$ não tem representação exata em
+binário: $1{,}000000000000001$ é guardado como $1 + 1{,}11\times10^{-15}$ e
+$2{,}000000000000001$ como $2 + 0{,}89\times10^{-15}$. O sistema guardado tem solução
+$(1{,}2;\ 0{,}8)$, e é ela que o pacote encontra, exatamente. O \code{.log} registra:
+\begin{codigo}
+Module luanumsolve Warning: qs: sistema sensível (número de condição estimado 3.6e+15):
+erros de arredondamento nos dados podem alterar a solução em 40% ou mais
+\end{codigo}
+O aviso é emitido quando o $\kappa$ estimado passa de $0{,}01/u$. A margem existe porque a
+estimativa pode ficar abaixo do valor verdadeiro por um fator de até 10.
+
+\subsection{Métodos iterativos}
+\begin{itemize}
+  \item \textbf{Parada.} O critério é o erro retroativo
+    $\|b - Ax^{(k)}\|_\infty / (\|A\|_\infty\|x^{(k)}\|_\infty + \|b\|_\infty) \le \text{tol}$
+    (ou $\|b - Ax^{(k)}\|_\infty \le \text{tol}$ com \key{residual-mode=absolute}). Gauss-Seidel,
+    SOR e SSOR confirmam a convergência com o resíduo verdadeiro antes de parar.
+  \item \textbf{Convergência garantida} quando a matriz é estritamente diagonal dominante
+    (\cs{getSystemDominance}) ou, para Gauss-Seidel e SOR, simétrica definida positiva.
+  \item \textbf{Divergência} é detectada pelo crescimento do resíduo (\cod{diverged}), e a falta de
+    progresso, por \cod{stagnated}.
+  \item \textbf{$\omega$ automático.} Com \key{omega=auto}, o SOR estima o raio espectral de Jacobi
+    e usa o $\omega$ ótimo da teoria de Young. É uma heurística: funciona bem em matrizes
+    simétricas e consistentemente ordenadas, como as de diferenças finitas.
+\end{itemize}
+
+\subsection{Avisos, erros e o modo estrito}
+Por padrão, uma falha gera um \emph{aviso} no \code{.log} e o documento é compilado normalmente;
+no texto, o resultado aparece como ``N/D''. Com \key{warnings=false} os avisos são omitidos (o
+código continua disponível). Com \key{strict=true}, uma falha sem solução interrompe a compilação
+com um erro, o que é útil para garantir que nenhum ``N/D'' chegue à versão final.
+
+% ================================================================== 8
+\section{Qual método usar}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.43\linewidth}p{0.5\linewidth}@{}}
+\toprule
+Situação & Recomendação \\
+\midrule
+Sistema qualquer, até algumas dezenas de incógnitas & \cs{solveSystem} (Gauss, ou \code{method=lu}): sempre funcionam e informam o condicionamento \\
+Mostrar a fatoração ou resolver o mesmo sistema de novo & LU com sistema preparado \\
+Matriz simétrica (hermitiana) definida positiva & \code{cholesky}: metade das contas e confirma que a matriz é definida positiva \\
+Exercício sobre métodos iterativos & \code{jacobi}, \code{gauss-seidel}, \code{sor}, comparando \cs{getMethodIterations} \\
+Matriz grande e quase toda nula (diferenças finitas) & \cs{prepareSystem} com \code{format=triples} e \code{method=sor} \\
+Circuito em corrente alternada & \cs{solveSystem} (complexo, reconhecido pela entrada) \\
+O mesmo sistema complexo com vários métodos ou várias vezes & \cs{prepareSystem}; a LU e o Cholesky reaproveitam a fatoração \\
+Saber se o sistema tem solução, e quantas & \cs{getSystemClass} após Gauss ou LU \\
+Matriz inversa ou determinante & \cs{computeInverse}, \cs{getSystemDet} \\
+Raiz de equação com intervalo conhecido & \cs{solveEquation} com \code{interval} (bisseção) \\
+Raiz complexa, ou convergência rápida & \cs{solveEquation} com \code{start} (Newton; a derivada é opcional) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O pacote \emph{nunca} troca o método por conta própria: se Jacobi diverge, o resultado é
+\cod{diverged}, e não uma resposta obtida em silêncio por outro método. Isso é intencional, para
+que o texto descreva o que de fato foi calculado.
+
+% ================================================================== 9
+\section{Exemplos de aplicação}
+
+\subsection{Circuito resistivo com unidades}
+O \pkg{siunitx} formata o valor completo de \cs{calcSolutionValue} com vírgula decimal e unidade:
+\begin{exemplo*}
+\solveSystem{ckt}{15,-5,0; -5,20,-10; 0,-10,25}{12, 0, -6}
+As correntes de malha são
+$I_1 = \qty[round-mode=places,round-precision=3]{\calcSolutionValue{ckt}{1}}{\ampere}$,
+$I_2 = \qty[round-mode=places,round-precision=3]{\calcSolutionValue{ckt}{2}}{\ampere}$ e
+$I_3 = \qty[round-mode=places,round-precision=3]{\calcSolutionValue{ckt}{3}}{\ampere}$.
+A corrente no resistor comum às malhas 1 e 2 é
+$I_1 - I_2 = \qty[round-mode=places,round-precision=3]
+  {\fpeval{\calcSolutionValue{ckt}{1}-\calcSolutionValue{ckt}{2}}}{\ampere}$.
+\end{exemplo*}
+
+\subsection{Interpolação polinomial}
+O polinômio $p(t) = c_0 + c_1t + c_2t^2$ que passa por $(1, 2)$, $(2, 3)$ e $(3, 6)$ resolve um
+sistema de Vandermonde; o resultado é usado para avaliar $p(2{,}5)$:
+\begin{exemplo*}
+\solveSystem{vdm}{1,1,1; 1,2,4; 1,3,9}{2, 3, 6}
+$p(t) = \getSolutionValue{vdm}{1} + (\getSolutionValue{vdm}{2})\,t + \getSolutionValue{vdm}{3}\,t^2$,
+logo $p(2{,}5) = \num{\fpeval{\calcSolutionValue{vdm}{1} + \calcSolutionValue{vdm}{2}*2.5
+  + \calcSolutionValue{vdm}{3}*2.5^2}}$.
+\end{exemplo*}
+
+\subsection{Comparando métodos iterativos}
+O mesmo sistema tridiagonal resolvido por quatro métodos, numa tabela montada pelo próprio
+documento:
+\begin{exemplo*}
+\prepareSystem[reference={1,1,1,1,1}]{T}{4,-1,0,0,0; -1,4,-1,0,0; 0,-1,4,-1,0; 0,0,-1,4,-1; 0,0,0,-1,4}{3,2,2,2,3}
+\solvePreparedSystem[method=jacobi, tolerance=1e-10]{tj}{T}
+\solvePreparedSystem[method=gauss-seidel, tolerance=1e-10]{tg}{T}
+\solvePreparedSystem[method=sor, tolerance=1e-10]{ts}{T}
+\solvePreparedSystem[method=lu]{tl}{T}
+\begin{tabular}{lrl}
+Método & Iterações & Erro relativo \\ \hline
+\getMethodName{tj} & \getMethodIterations{tj} & $\getMethodRelativeError{tj}$ \\
+\getMethodName{tg} & \getMethodIterations{tg} & $\getMethodRelativeError{tg}$ \\
+\getMethodName{ts} ($\omega = \getMethodOmega{ts}$) & \getMethodIterations{ts} & $\getMethodRelativeError{ts}$ \\
+\getMethodName{tl} & --- & $\getMethodRelativeError{tl}$
+\end{tabular}
+\end{exemplo*}
+O último argumento de \cs{prepareSystem} (\key{reference}) é a solução exata, $(1, \dots, 1)$; por isso o erro
+relativo pode ser exibido.
+
+\subsection{Circuito em corrente alternada}
+Duas malhas com fonte $10\angle 30^\circ$\,V, em notação fasorial. A fonte entra na forma polar, e
+as correntes saem nas duas formas; o módulo cru alimenta o cálculo da potência dissipada no
+resistor de $10\,\Omega$:
+\begin{exemplo*}
+\solveSystem[field=complex]{ac}{10+5i, -5i; -5i, 8-2i}{10∠30, 0}
+Retangular: $\dot I_1 = \getSolutionValue{ac}{1}$\,A.
+{\luanumsolveSetup{complex-format=polar, precision=4}
+Polar: $\dot I_1 = \getSolutionValue{ac}{1}$\,A e $\dot I_2 = \getSolutionValue{ac}{2}$\,A.}
+Potência em $R = 10\,\Omega$: $P = R\,|\dot I_1|^2/2 =
+  \num[round-mode=places,round-precision=3]{\fpeval{10*\calcSolutionAbs{ac}{1}^2/2}}$\,W
+(valores de pico).
+\end{exemplo*}
+
+% ================================================================== 10
+\section{Solução de problemas}
+
+\begin{description}
+  \item[\code{Undefined control sequence \textbackslash directlua}] O documento foi compilado com
+    pdf\LaTeX{} ou \XeLaTeX. Use \code{lualatex} (no Overleaf, mude o compilador).
+  \item[\code{nao foi possivel carregar luanumsolve\_bridge.lua}] Os arquivos \code{.lua} não estão
+    junto do \code{.sty}. Veja a seção~\ref{sec:instalacao}.
+  \item[Aparece ``N/D'' no texto] O cálculo falhou ou o índice não existe. Exiba
+    \cs{getResultStatus} ou procure ``luanumsolve'' no \code{.log}: a mensagem diz o que houve.
+  \item[\code{Campo vazio ou inválido na matriz (linha 2, coluna 3: ...)}] Provavelmente uma
+    vírgula decimal (\code{2,5}) ou um texto. Use ponto decimal.
+  \item[\code{Linha 2 tem 2 elementos; esperado 3}] A matriz não é quadrada ou falta uma entrada.
+  \item[O resultado tem ponto decimal, e o texto está em português] A exibição do pacote usa ponto.
+    Para vírgula decimal, formate o valor com \pkg{siunitx}:
+    \code{\textbackslash num\{\textbackslash calcSolutionValue\{id\}\{1\}\}} com
+    \code{\textbackslash sisetup\{output-decimal-marker=\{,\}\}}.
+  \item[O resultado não é o que eu esperava] Confira o código e o \code{.log}. Se houver aviso de
+    sensibilidade, o sistema amplia erros dos dados (seção~\ref{sec:sensivel}); revise se os dados
+    são exatos ou mude a formulação do problema.
+  \item[O PDF muda a cada compilação] Provavelmente porque tempos ou memória estão sendo exibidos.
+    Use \key{deterministic=true}.
+\end{description}
+
+% ================================================================== 11
+\section{Limitações conhecidas}
+\begin{itemize}
+  \item Exige \LuaLaTeX; não funciona com pdf\LaTeX{} nem \XeLaTeX.
+  \item Frações e expressões são calculadas em ponto flutuante: \code{1/3} entra como o double
+    mais próximo de $1/3$, não como fração exata.
+  \item O cálculo é numérico, não simbólico. Com entradas inteiras, a classificação (determinado,
+    indeterminado, impossível) é exata; com frações, decimais ou expressões, é numérica, e um sistema
+    muito mal condicionado pode ser classificado como indeterminado. Os métodos iterativos não
+    classificam o sistema nem calculam o determinante.
+  \item Em sistemas complexos que não são hermitianos, o $\omega$ automático vale 1 (o SOR equivale
+    ao Gauss-Seidel); um $\omega$ melhor precisa ser informado.
+  \item O $\omega$ automático do SOR é heurístico e pode ficar abaixo do ótimo em sistemas grandes.
+  \item O aviso de sensibilidade depende do $\kappa$ estimado, que raramente pode ficar mais de dez
+    vezes abaixo do verdadeiro; nesse caso o aviso não aparece.
+  \item O pacote foi pensado para sistemas de até algumas dezenas de incógnitas. Sistemas maiores
+    funcionam, mas tornam a compilação mais lenta.
+\end{itemize}
+
+% ================================================================== 12
+\section{Licença e autoria}
+
+\paragraph{Licença.} Este trabalho pode ser distribuído e modificado nos termos da \LaTeX{}
+Project Public License (LPPL), versão 1.3c ou posterior, disponível em
+\url{https://www.latex-project.org/lppl.txt}.
+
+\paragraph{Autoria.} Brenda Oliveira. Desenvolvido como trabalho de conclusão de curso.
+
+\printindex
+
+\end{document}

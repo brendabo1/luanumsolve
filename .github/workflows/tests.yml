@@ -1,5 +1,6 @@
-# Integracao continua: roda a suite completa (sh run_tests.sh) a cada envio e pedido de integracao,
-# num TeX Live minimo com so os pacotes que o pacote, os testes e o manual usam.
+# Integracao continua: roda a suite completa (sh run_tests.sh) e gera o pacote (sh build.sh) a cada
+# envio e pedido de integracao. O TeX Live vem dos pacotes do proprio Ubuntu (apt), sem acoes de
+# terceiros: o Ubuntu 24.04 traz o TeX Live 2023, que atende ao requisito do pacote (LaTeX >= 2022-06).
 name: testes
 
 on:
@@ -9,39 +10,18 @@ on:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: TeX Live
-        uses: teatimeguest/setup-texlive-action@v3
-        with:
-          packages: >-
-            scheme-basic
-            luatex
-            latex-bin
-            amsmath
-            iftex
-            l3packages
-            fontspec
-            luaotfload
-            lm
-            dejavu
-            geometry
-            babel-portuges
-            hyperref
-            siunitx
-            tcolorbox
-            pgf
-            environ
-            listings
-            xcolor
-            booktabs
-            tools
-            enumitem
-            imakeidx
-            makeindex
-            xkeyval
+      - name: TeX Live (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-luatex texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-science texlive-lang-portuguese texlive-fonts-recommended \
+            fonts-dejavu-core zip
+          lualatex --version | head -1
 
       - name: Suite de testes
         run: sh run_tests.sh

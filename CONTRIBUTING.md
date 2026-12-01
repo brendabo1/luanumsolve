@@ -136,6 +136,7 @@ Entre os numéricos: `direct_solvers` e `complex_systems` usam `rank`; `complex_
 | `tests/tex/test_chaining.tex` | resultado de um cálculo como entrada de outro |
 | `tests/tex/test_ambiente.tex` | convivência com babel (português), hyperref e siunitx |
 | `tests/tex/test_api.tex` | todo comando público executado ao menos uma vez, com os valores conferidos |
+| `tests/tex/test_artigo.tex` | as listagens do artigo do TCC que executam o pacote, com os valores citados no texto |
 
 Linhas como `CT-25: ok (...)` identificam cenários do plano de validação
 ([`docs/plano-testes.md`](docs/plano-testes.md)): 37 cenários, em 10 grupos, que comparam o pacote com

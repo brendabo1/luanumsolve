@@ -1,0 +1,53 @@
+% Reproduz as listagens do artigo do TCC que executam o pacote (Listagem "Declaracao de dois
+% sistemas e uso dos resultados" e o estudo de caso "Analise de malhas") e confere os valores
+% citados no texto. Uso: sh run_tests.sh (compila em build/test).
+% Escreve no log "ARTIGO-TESTS: N ok, M falhas" (run_tests.sh confere M = 0).
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{luanumsolve}
+\luanumsolveSetup{warnings=false}
+\newcount\artok \newcount\artfail
+\newcommand{\checkeq}[3]{%
+  \edef\artgot{#2}\edef\artwant{#3}%
+  \ifx\artgot\artwant \global\advance\artok 1
+  \else \global\advance\artfail 1 \typeout{ARTIGO FALHOU: #1: obtido [\artgot] esperado [\artwant]}\fi
+}
+\begin{document}
+
+% ---- Metodologia, Listagem "Declaracao de dois sistemas e uso dos resultados" (texto identico)
+\solveSystem{sysAlfa}{1,2; 3,4}{5, 11}
+\solveSystem{sysBeta}{2,1,1; 1,3,2; 1,0,2}{4, 9, 5}
+
+A solução é $x = \getSolution{sysBeta}$,
+com $x_1 = \getSolutionValue{sysBeta}{1}$.
+
+% Resultados, Correcao: solucoes exatas (1, 2) e (1/9, 4/3, 22/9); valor guardado de x_1
+\checkeq{sysAlfa codigo}{\getResultCode{sysAlfa}}{ok}
+\checkeq{sysAlfa x1}{\calcSolutionValue{sysAlfa}{1}}{1}
+\checkeq{sysAlfa x2}{\calcSolutionValue{sysAlfa}{2}}{2}
+\checkeq{sysBeta codigo}{\getResultCode{sysBeta}}{ok}
+\checkeq{sysBeta x1 guardado}{\calcSolutionValue{sysBeta}{1}}{0.11111111111111116}
+% exibido com 12 algarismos significativos (precisao padrao), como na Tabela de correcao
+\checkeq{sysBeta x1 com 12 algarismos}{\fpeval{round(\calcSolutionValue{sysBeta}{1},12)}}{0.111111111111}
+\checkeq{sysBeta x2}{\fpeval{round(3*\calcSolutionValue{sysBeta}{2},12)}}{4}
+\checkeq{sysBeta x3}{\fpeval{round(9*\calcSolutionValue{sysBeta}{3},12)}}{22}
+
+% ---- Resultados, Estudo de caso: Analise de malhas (Listagem com reutilizacao do resultado)
+\solveSystem{malhas}{8,-6; -6,10}{10, 0}
+
+As correntes são $\getSolutionList{malhas}$ (em ampères).
+A potência dissipada em $R_3$ é
+$\fpeval{round(6*(\calcSolutionValue{malhas}{1}
+  -\calcSolutionValue{malhas}{2})^2, 3)}$ W.
+
+% Texto do artigo: i1 = 2,27272727273 A = 25/11, i2 = 1,36363636364 A = 15/11, potencia 4,959 W
+\checkeq{malhas codigo}{\getResultCode{malhas}}{ok}
+\checkeq{malhas i1 com 12 algarismos}{\fpeval{round(\calcSolutionValue{malhas}{1},11)}}{2.27272727273}
+\checkeq{malhas i2 com 12 algarismos}{\fpeval{round(\calcSolutionValue{malhas}{2},11)}}{1.36363636364}
+\checkeq{malhas i1 = 25/11}{\fpeval{round(11*\calcSolutionValue{malhas}{1},12)}}{25}
+\checkeq{malhas i2 = 15/11}{\fpeval{round(11*\calcSolutionValue{malhas}{2},12)}}{15}
+\checkeq{potencia em R3}{\fpeval{round(6*(\calcSolutionValue{malhas}{1}
+  -\calcSolutionValue{malhas}{2})^2, 3)}}{4.959}
+
+\typeout{ARTIGO-TESTS: \the\artok\space ok, \the\artfail\space falhas}
+\end{document}

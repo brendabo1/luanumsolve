@@ -176,12 +176,14 @@ tests/tex/   test_commands.tex                  integração: comandos e opçõe
              test_chaining.tex                  integração: resultado de um cálculo como entrada de outro
              test_ambiente.tex                  integração: babel brazilian, hyperref e siunitx
              test_api.tex                       todo comando público executado ao menos uma vez
+             test_artigo.tex                    listagens do artigo do TCC, com os valores citados
 bench/       bench_*_solvers.lua                medições de desempenho (não fazem parte do pacote)
              bench_artigo.lua                   reproduz os tempos citados no artigo do TCC
 validation/  run_all.sh, gen_cases.py, ...      validação: gabarito exato, Octave e NumPy (37 cenários)
              results/                           resultados brutos da última execução
 docs/        plano-testes.md                    plano de validação (cenários e critérios)
              relatorio-testes.md e .pdf         resultado da última validação
+             tcc/README.md                      onde conferir cada resultado do artigo do TCC
              tcc/tabelas/                       tabelas geradas para o artigo do TCC
 examples/    exemplo.tex                        documento de exemplo
 build.sh                                        gera dist/luanumsolve/ (com o manual em PDF) e o .zip
@@ -218,6 +220,11 @@ inversa. Na última execução, os 37 foram aprovados; o relatório completo, co
 resultados caso a caso, está em [`docs/relatorio-testes.md`](docs/relatorio-testes.md) (e em PDF,
 com os trechos de código de cada cenário). Para refazer: `sh validation/run_all.sh` (requer Octave e
 Python com NumPy, SciPy e mpmath).
+
+O pacote é o objeto do trabalho de conclusão de curso *Computação Numérica Integrada ao LaTeX com
+LuaTeX: Uma Abordagem para Resolução de Sistemas Lineares* (UEFS). O mapa
+[`docs/tcc/README.md`](docs/tcc/README.md) indica, para cada tabela e resultado do artigo, o cenário
+de validação, o arquivo de dados e o comando que o reproduz.
 
 ## Limitações
 

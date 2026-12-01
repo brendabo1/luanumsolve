@@ -41,6 +41,12 @@ line=$(grep -a "API-TESTS" test_api.log 2>/dev/null)
 echo "${line:-FALHOU: test_api.log sem resultado}"
 grep -a "API FALHOU" test_api.log 2>/dev/null || true
 case "$line" in *" 0 falhas"*) ;; *) status=1 ;; esac
+echo "--- test_artigo.tex (listagens do artigo do TCC e valores citados) ---"
+lualatex -interaction=nonstopmode -halt-on-error test_artigo.tex >/dev/null 2>&1 || { echo "FALHOU ao compilar"; status=1; }
+line=$(grep -a "ARTIGO-TESTS" test_artigo.log 2>/dev/null)
+echo "${line:-FALHOU: test_artigo.log sem resultado}"
+grep -a "ARTIGO FALHOU" test_artigo.log 2>/dev/null || true
+case "$line" in *" 0 falhas"*) ;; *) status=1 ;; esac
 echo "--- exemplo.tex (exemplo de uso) ---"
 if lualatex -interaction=nonstopmode -halt-on-error exemplo.tex >/dev/null 2>&1; then echo "compilou"
 else echo "FALHOU ao compilar"; status=1; fi

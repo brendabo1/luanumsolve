@@ -1,10 +1,10 @@
 -- luanumsolve_direct_solvers.lua: métodos diretos reais para A x = b (Gauss e LU).
 -- Parte do pacote luanumsolve. Não depende do TeX: pode ser testado com `texlua`.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Decisões de projeto:
 --  * Um único núcleo `eliminate` (pivotamento parcial, matriz = tabela de linhas,

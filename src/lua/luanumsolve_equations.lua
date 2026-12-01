@@ -1,10 +1,10 @@
 -- luanumsolve_equations.lua: raiz real por bisseção e raiz complexa por Newton amortecido.
 -- Parte do pacote luanumsolve. Não depende do TeX nem do leitor de expressões: recebe funções.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Retorno segue a convenção de luanumsolve_utils: {code, message, x = {raiz}, converged,
 -- iterations, residual}. opts: tolerance, limit, mode ("relative"|"absolute"), sample (opcional).

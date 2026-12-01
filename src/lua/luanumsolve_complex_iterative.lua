@@ -1,10 +1,10 @@
 -- luanumsolve_complex_iterative.lua: Jacobi, Gauss-Seidel, SOR e SSOR para sistemas complexos.
 -- Parte do pacote luanumsolve. Não depende do TeX: pode ser testado com `texlua`.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Usam o mesmo controle dos reais (I.iterate em luanumsolve_iterative_solvers): critério de parada,
 -- divergência, estagnação, limite de tempo, chute inicial e reordenação de diagonal nula. A matriz

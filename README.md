@@ -247,4 +247,4 @@ LaTeX Project Public License, versão 1.3c ou posterior. Veja `LICENSE`.
 
 ## Autoria
 
-Brenda Oliveira. Desenvolvido como trabalho de conclusão de curso.
+Brenda Barbosa de Oliveira. Desenvolvido como trabalho de conclusão de curso.

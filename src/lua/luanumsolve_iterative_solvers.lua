@@ -1,10 +1,10 @@
 -- luanumsolve_iterative_solvers.lua: Jacobi, Gauss-Seidel, SOR e SSOR sobre matriz esparsa (CSR).
 -- Parte do pacote luanumsolve. Não depende do TeX.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Formulação em forma de resíduo:   r_i = b_i - sum_j a_ij x_j ;  x_i <- x_i + w r_i / a_ii
 --  * Jacobi: a varredura lê só o vetor antigo, logo r é EXATAMENTE o resíduo do iterado

@@ -1,7 +1,7 @@
 # Artigo do TCC: onde conferir cada resultado
 
 Este diretório reúne o que o artigo *Computação Numérica Integrada ao LaTeX com LuaTeX: Uma Abordagem
-para Resolução de Sistemas Lineares* (Brenda Barbosa Oliveira, orientação de Delmar Broglio Carvalho,
+para Resolução de Sistemas Lineares* (Brenda Barbosa de Oliveira, orientação de Delmar Broglio Carvalho,
 UEFS) usa do repositório. Cada número publicado no artigo vem de um dos arquivos abaixo e pode ser
 refeito com os comandos indicados, executados na raiz do repositório.
 

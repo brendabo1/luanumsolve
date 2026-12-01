@@ -1,10 +1,10 @@
 -- luanumsolve_expressions.lua: leitura de expressões reais e complexas ("x^2 = 2", "10*exp(i*pi/6)").
 -- Parte do pacote luanumsolve. Não depende do TeX.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Três etapas: tokenize (texto -> tokens, com multiplicação implícita: 2x, 3(x+1), 2pi),
 -- parse (tokens -> árvore, por precedência) e evaluate (árvore -> valor). Erros de escrita

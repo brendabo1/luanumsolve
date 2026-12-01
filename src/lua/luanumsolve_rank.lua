@@ -2,10 +2,10 @@
 -- determinante exato, para matrizes reais e complexas.
 -- Parte do pacote luanumsolve. Não depende do TeX: pode ser testado com `texlua`.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Dois caminhos, nas duas versões (real e complexa), lado a lado para que se espelhem:
 --  * exato: eliminação sem frações (Bareiss) quando todas as entradas são inteiras (inteiros

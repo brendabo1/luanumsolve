@@ -1,10 +1,10 @@
 -- luanumsolve_bridge.lua: ponto de entrada do pacote (chamado pelo luanumsolve.sty).
 -- Parte do pacote luanumsolve.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Camadas (dependências em um só sentido):
 --   luanumsolve.sty -> bridge -> input (leitura) / output (TeX)

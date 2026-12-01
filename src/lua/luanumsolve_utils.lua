@@ -1,10 +1,10 @@
 -- luanumsolve_utils.lua: constantes, valores padrão, códigos de resultado e utilitários.
 -- Parte do pacote luanumsolve. Não depende do TeX.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 local C = {}
 local huge, log, exp, max, abs = math.huge, math.log, math.exp, math.max, math.abs
 

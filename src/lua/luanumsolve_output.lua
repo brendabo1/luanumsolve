@@ -1,10 +1,10 @@
 -- luanumsolve_output.lua: tudo o que vai para o TeX (formatação, macros publicadas, avisos).
 -- Parte do pacote luanumsolve. É o único módulo, além da ponte, que conhece o TeX.
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Macros publicadas por cálculo: \lns@result@<id>@<Campo> (Status, Code, Method, Dim, ...) e
 -- \lns@result@<id>@Sol<i>[Re|Im|Abs|Arg|Argdeg|Argrad] com o valor cru de cada componente (lido por

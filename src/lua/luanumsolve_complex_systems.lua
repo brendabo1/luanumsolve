@@ -2,10 +2,10 @@
 -- inversa) e a interface que também despacha os iterativos.
 -- Parte do pacote luanumsolve. Não depende do TeX: recebe a matriz já lida (tabelas de complexos).
 --
--- Copyright (C) 2026 Brenda Oliveira
+-- Copyright (C) 2026 Brenda Barbosa de Oliveira
 -- Este arquivo pode ser distribuído e/ou modificado nos termos da LaTeX Project Public License,
 -- versão 1.3c ou (a seu critério) posterior: https://www.latex-project.org/lppl.txt
--- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Oliveira.
+-- Situação de manutenção LPPL: `maintained'. Mantenedora: Brenda Barbosa de Oliveira.
 --
 -- Cholesky (A = L L^H, A hermitiana definida positiva; com Im = 0, simétrica definida positiva real)
 -- usa o mesmo diagnóstico da LU, com equilíbrio simétrico D^-1 A D^-1 (potências de 2). Matriz que

@@ -137,11 +137,36 @@ Entre os numéricos: `direct_solvers` e `complex_systems` usam `rank`; `complex_
 | `tests/tex/test_ambiente.tex` | convivência com babel (português), hyperref e siunitx |
 | `tests/tex/test_api.tex` | todo comando público executado ao menos uma vez, com os valores conferidos |
 
-Linhas como `CT-25: ok (...)` identificam cenários do plano de validação usado no desenvolvimento
-da versão 1.0. Esse plano (30 cenários comparados com gabarito exato em racionais, GNU Octave e
-NumPy/SciPy/LAPACK) é mantido fora deste repositório; na última execução, os 30 foram aprovados.
+Linhas como `CT-25: ok (...)` identificam cenários do plano de validação
+([`docs/plano-testes.md`](docs/plano-testes.md)): 37 cenários, em 10 grupos, que comparam o pacote com
+gabarito exato (frações, ou 60 algarismos nas entradas por expressão), com o GNU Octave e com
+NumPy/SciPy/LAPACK. Na última execução, os 37 foram aprovados; o resultado está em
+[`docs/relatorio-testes.md`](docs/relatorio-testes.md) e, com os trechos de código de cada cenário, em
+[`docs/relatorio-testes.pdf`](docs/relatorio-testes.pdf).
 
-Afirmações de desempenho precisam de medição (`bench/`), não de suposição.
+### Validação
+
+```sh
+sh validation/run_all.sh        # gera os casos, roda o pacote e as referências, mede a compilação e gera o relatório
+SKIP_COMPILE=1 sh validation/run_all.sh   # sem a medição do tempo de compilação (mais rápido)
+```
+
+| Etapa | Arquivo | Saída |
+|---|---|---|
+| Casos e gabarito exato (só a biblioteca padrão do Python) | `validation/gen_cases.py` | `validation/cases.json`, `cases.lua` |
+| Pacote em todos os casos (`texlua`) | `validation/run_luanumsolve.lua` | `validation/results/luanumsolve.json` |
+| Referência GNU Octave | `validation/ref_octave.m` | `validation/results/octave.json` |
+| Referência NumPy/SciPy/LAPACK (também roda no Google Colab) | `validation/ref_python.py` | `validation/results/python.json` |
+| Tempo de compilação (15 rodadas intercaladas) | documentos de `validation/tex/` | `validation/results/compile.json` |
+| Critérios, relatório e tabelas | `validation/report.py`, `explicacoes.py`, `report_pdf.py` | `docs/relatorio-testes.md` e `.pdf`, `docs/tcc/tabelas/*.tex` |
+
+Os resultados brutos da última execução ficam versionados em `validation/results/`, para que o
+relatório possa ser conferido sem refazer as medições. As referências exigem Octave (9.4 usado na
+última execução) e Python com NumPy, SciPy e mpmath; sem eles, a etapa correspondente é pulada.
+
+Afirmações de desempenho precisam de medição (`bench/`), não de suposição. Os tempos de resolução
+citados no artigo do TCC (chamada completa ao `\solveSystem` e Cholesky contra LU) são reproduzidos
+por `texlua bench/bench_artigo.lua`.
 
 ## Documentação
 

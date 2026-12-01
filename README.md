@@ -177,6 +177,12 @@ tests/tex/   test_commands.tex                  integração: comandos e opçõe
              test_ambiente.tex                  integração: babel brazilian, hyperref e siunitx
              test_api.tex                       todo comando público executado ao menos uma vez
 bench/       bench_*_solvers.lua                medições de desempenho (não fazem parte do pacote)
+             bench_artigo.lua                   reproduz os tempos citados no artigo do TCC
+validation/  run_all.sh, gen_cases.py, ...      validação: gabarito exato, Octave e NumPy (37 cenários)
+             results/                           resultados brutos da última execução
+docs/        plano-testes.md                    plano de validação (cenários e critérios)
+             relatorio-testes.md e .pdf         resultado da última validação
+             tcc/tabelas/                       tabelas geradas para o artigo do TCC
 examples/    exemplo.tex                        documento de exemplo
 build.sh                                        gera dist/luanumsolve/ (com o manual em PDF) e o .zip
 run_tests.sh                                    roda todos os testes
@@ -195,11 +201,23 @@ sh run_tests.sh                     # todos os testes (unidade + LuaLaTeX + exem
 texlua tests/unit/test_direct_solvers.lua   # um módulo
 texlua bench/bench_direct_solvers.lua       # medições
 sh build.sh                         # pacote de distribuição em dist/
+sh validation/run_all.sh            # validação contra gabarito exato, Octave e NumPy
 ```
 
 Os comandos são executados na raiz do repositório. Os testes de integração compilam em
 `build/test`, sobre uma cópia plana dos arquivos, do mesmo modo que o pacote é instalado.
 Arquitetura, convenções de código e o que cada teste exige estão em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Validação
+
+Além dos testes automáticos, o pacote foi validado em 37 cenários, descritos em
+[`docs/plano-testes.md`](docs/plano-testes.md), contra soluções exatas (frações), o GNU Octave e
+NumPy/SciPy/LAPACK: correção, robustez, condicionamento, métodos iterativos, equações, sistemas
+complexos, encadeamento no TeX, propriedades, tempo de compilação, classificação, determinante e
+inversa. Na última execução, os 37 foram aprovados; o relatório completo, com os critérios e os
+resultados caso a caso, está em [`docs/relatorio-testes.md`](docs/relatorio-testes.md) (e em PDF,
+com os trechos de código de cada cenário). Para refazer: `sh validation/run_all.sh` (requer Octave e
+Python com NumPy, SciPy e mpmath).
 
 ## Limitações
 

@@ -1,0 +1,13 @@
+% CT-29 (docs/plano-testes.md): o mesmo documento com o pacote e quatro sistemas (os tres da Tabela de correcao e um encadeado).
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{luanumsolve}
+\luanumsolveSetup{warnings=false}
+\begin{document}
+Documento minimo para medir o tempo de compilacao com o pacote.
+\solveSystem{sysAlfa}{1,2; 3,4}{5, 11}
+\solveSystem{sysBeta}{2,1,1; 1,3,2; 1,0,2}{4, 9, 5}
+\solveSystem{malhas}{8,-6; -6,10}{10, 0}
+\solveSystem{ch}{\calcSolutionValue{malhas}{1},1;1,1}{1,2}
+\[ x = \getSolution{sysBeta} \]
+\end{document}

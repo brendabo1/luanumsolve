@@ -4,6 +4,8 @@
 *.pdf
 # o manual do usuario e versionado (sh build.sh o atualiza); o CI confere se acompanha src/
 !doc/luanumsolve-doc.pdf
+# o relatorio de validacao tambem e versionado (sh validation/run_all.sh o atualiza)
+!docs/relatorio-testes.pdf
 *.bbl
 *.blg
 *.out

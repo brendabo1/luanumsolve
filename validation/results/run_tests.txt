@@ -1,0 +1,30 @@
+test_utils: 34 passaram, 0 falharam  [ok]
+test_direct_solvers: 63 passaram, 0 falharam  [ok]
+test_iterative_solvers: 27 passaram, 0 falharam  [ok]
+test_expressions: 95 passaram, 0 falharam  [ok]
+test_complex_systems: 65 passaram, 0 falharam  [ok]
+test_bridge: 203 passaram, 0 falharam  [ok]
+test_properties: 10 passaram, 0 falharam  [ok]
+  CT-03: ok (200 sistemas x 3 lados direitos, 0 diferencas)
+  CT-20: ok (10009 valores, 0 sem ida e volta exata)
+  CT-25: ok (300 casos com fator 2^k, k em [-100,100], 0 diferencas)
+  CT-26: ok (300 casos, pior razao diferenca/(10 n kappa u) = 0)
+  CT-27: ok (50 casos (Jacobi, GS, SOR, SSOR), 0 diferencas)
+  CT-19: ok (120 sistemas reais pelo caminho complexo, 0 diferencas)
+  CT-27c: ok (240 casos iterativos reais pelo caminho complexo, 0 diferencas)
+  CT-19c: ok (80 sistemas SPD: Cholesky real x complexo, 0 diferencas)
+  CT-05c: ok (240 classificacoes (exata x LU, exata x numerica), 0 diferencas)
+  CT-19e: ok (240 casos complexos (Im=0 x real; gaussianos exato x numerico), 0 diferencas)
+--- test_commands.tex (LuaLaTeX) ---
+compilou
+--- test_chaining.tex (encadeamento) ---
+CHAIN-TESTS: 58 ok, 0 falhas
+--- test_ambiente.tex (babel brazilian + hyperref + siunitx) ---
+TEX-TESTS: 4 ok, 0 falhas
+--- test_api.tex (todo comando publico executado) ---
+API-TESTS: 63 ok, 0 falhas
+--- exemplo.tex (exemplo de uso) ---
+compilou
+--- luanumsolve-doc.tex (manual: os exemplos sao executados) ---
+compilou
+=== TODOS OS TESTES PASSARAM ===

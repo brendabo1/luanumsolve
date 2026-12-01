@@ -51,6 +51,26 @@ do
   check("Sol1Re = Sol1", macro("m", "Sol1Re") == x1)
   check("Sol1Im = 0", macro("m", "Sol1Im") == "0")
   check("Size = 2", macro("m", "Size") == "2")
+  -- forma entre parenteses (<campo>@P) so para negativos e complexos
+  check("positivo sem @P", macro("m", "Sol1@P") == nil and undefined("m", "Sol1@P"))
+  printed = {}
+  api.compute("mn", "LU", "1,0;0,1", "-2.5,3", "", "", "", OPTS)
+  check("negativo com @P", macro("mn", "Sol1@P") == "(-2.5)", macro("mn", "Sol1@P"))
+  check("negativo: cru sem parenteses", macro("mn", "Sol1") == "-2.5")
+  printed = {}
+  api.compute_complex_system("mz", "Gauss", "1", "0.5-2i", "", "", "", OPTS)
+  check("complexo com @P", macro("mz", "Sol1@P") == "(0.5-2i)", macro("mz", "Sol1@P"))
+  check("parte imaginaria negativa com @P", macro("mz", "Sol1Im@P") == "(-2)")
+  check("modulo positivo sem @P", macro("mz", "Sol1Abs@P") == nil)
+  -- republicar com valor positivo apaga o @P antigo
+  printed = {}
+  api.compute("mn", "LU", "1,0;0,1", "2.5,3", "", "", "", OPTS)
+  check("@P antigo apagado", undefined("mn", "Sol1@P"))
+  check("needs_parentheses", require("luanumsolve_output").needs_parentheses("-1")
+    and require("luanumsolve_output").needs_parentheses("1+2i")
+    and not require("luanumsolve_output").needs_parentheses("1e-05"))
+  printed = {}
+  api.compute("m", "LU", "2,1;1,3", "3,5", "", "", "", OPTS) -- a secao 3 usa esta publicacao
 end
 
 -- 3. encadeamento: x1 de m como coeficiente de outro sistema, sem perda

@@ -122,5 +122,46 @@ Texto: \calcSolutionValue{sing}{1}. % deve compor N/D sem erro
 \solveSystem[field=complex]{kx3}{\calcSystemDet{kx2},0;0,1}{-10+4i,1}
 \checkeq{det complexo como entrada}{\calcSolutionValue{kx3}{1}}{1}
 
+% 16. valor negativo ou complexo dentro de uma expressao: entra entre parenteses (precedencia)
+\solveSystem{neg}{1,0;0,1}{-2.5,-3}
+\solveSystem{zz}{1}{0.5-2i}
+\checkeq{cru negativo fora do pacote}{\calcSolutionValue{neg}{2}}{-3}
+\checkeq{cru complexo fora do pacote}{\calcSolutionValue{zz}{1}}{0.5-2i}
+\solveSystem{p1}{1}{\calcSolutionValue{neg}{2}^2}
+\checkeq{negativo ao quadrado}{\fpeval{round(\calcSolutionValue{p1}{1},12)}}{9}
+\solveSystem{p2}{1}{2*\calcSolutionValue{neg}{1}}
+\checkeq{2 vezes negativo}{\fpeval{round(\calcSolutionValue{p2}{1},12)}}{-5}
+\solveSystem{p3}{1}{2*\calcSolutionValue{zz}{1}}
+\checkeq{2 vezes complexo}{\calcSolutionValue{p3}{1}}{1-4i}
+\solveSystem{p4}{1}{\calcSolutionValue{zz}{1}^2}
+\checkeq{complexo ao quadrado}{\calcSolutionValue{p4}{1}}{-3.75-2i}
+\solveEquation[start=1]{p5}{z - \calcSolutionValue{zz}{1}}
+\checkeq{Newton subtraindo complexo}{\calcSolutionValue{p5}{1}}{0.5-2i}
+\solveSystem{p6}{1}{1+\calcSystemDet{kx2}}
+\checkeq{det complexo em expressao}{\calcSolutionValue{p6}{1}}{-9+4i}
+% valores encadeados nas chaves e em sistemas preparados
+\solveSystem{base}{2,1;1,3}{3,5}
+\solveEquation[interval={0, \calcSolutionValue{base}{2}}]{p7}{x^2 - \calcSolutionValue{base}{1}}
+\checkeq{interval encadeado}{\fpeval{round(\calcSolutionValue{p7}{1}^2,9)}}{0.8}
+\solveEquation[start=\calcSolutionValue{zz}{1}]{p8}{z^2 + 1}
+\checkeq{start complexo encadeado}{\getResultCode{p8}}{ok}
+\solveSystem[method=jacobi, initial-guess={\calcSolutionValue{neg}{1}, 1}]{p9}{4,1;1,3}{4.6,5}
+\checkeq{initial-guess negativo encadeado}{\getResultCode{p9}}{ok}
+\prepareSystem{pp}{\calcSolutionValue{base}{2},1;1,2}{1,1}
+\solvePreparedSystem[method=lu]{p10}{pp}
+\checkeq{preparado com valor encadeado}{\getResultCode{p10}}{ok}
+% origem calculada depois, ou apagada: recusada
+\solveSystem{p11}{1}{\calcSolutionValue{depois}{1}}
+\solveSystem{depois}{1}{1}
+\checkeq{origem ainda nao calculada}{\getResultCode{p11}}{input}
+\clearResult{base}
+\solveEquation[interval={0,\calcSolutionValue{base}{2}}]{p12}{x-1}
+\checkeq{origem apagada em chave}{\getResultCode{p12}}{input}
+% recalcular a origem nao muda o dependente ja calculado (ordem do documento)
+\solveSystem{k0}{1}{1}
+\solveSystem{k1}{1}{\calcSolutionValue{k0}{1}+1}
+\solveSystem{k0}{1}{10}
+\checkeq{dependente guarda o valor da hora}{\calcSolutionValue{k1}{1}}{2}
+
 \typeout{CHAIN-TESTS: \the\chainok\space ok, \the\chainfail\space falhas}
 \end{document}

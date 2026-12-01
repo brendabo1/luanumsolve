@@ -39,6 +39,7 @@ $x = \getSolution{s}$, $\kappa \approx \getSystemCond{s}$
 ```
 
 The user manual (`luanumsolve-doc.pdf`) and messages are in Portuguese. License: LPPL 1.3c.
+Repository and issue tracker: <https://github.com/brendabo1/luanumsolve>.
 
 ## Documentação
 
@@ -200,10 +201,17 @@ Arquitetura, convenções de código e o que cada teste exige estão em [CONTRIB
 ## Limitações
 
 - Exige LuaLaTeX; não funciona com pdfLaTeX nem XeLaTeX.
-- A matriz real aceita apenas números (ainda não aceita `1/3` nem `sqrt(2)`).
-- O cálculo é numérico, não simbólico; sistemas indeterminados e impossíveis são relatados como singulares.
+- O cálculo é numérico (dupla precisão), não simbólico: frações como `1/3` são aceitas, mas viram
+  decimais com 16 algarismos.
+- Sistemas sem solução única dão o código `singular`; a classificação (indeterminado ou impossível)
+  vai para a mensagem e para `\getSystemClass`.
 - Em sistemas complexos não hermitianos, o ω automático do SOR vale 1.
 - Mensagens só em português.
+
+## Repositório e problemas
+
+- Código-fonte e versões: <https://github.com/brendabo1/luanumsolve>
+- Relatar um problema ou sugerir uma melhoria: <https://github.com/brendabo1/luanumsolve/issues>
 
 ## Licença
 

@@ -350,6 +350,14 @@ local SUFFIXES = {"", "Re", "Im", "Abs", "Arg", "Argdeg", "Argrad"}
 
 -- Valores crus de cada componente (Sol<i>, Re, Im, Abs, Arg...). Componente não finito, ou que
 -- sobrou de uma publicação anterior maior, fica indefinido (\calcSolutionValue mostra N/D).
+-- Um valor cru negativo ou complexo, inserido como texto numa expressão, mudaria de sentido pela
+-- precedência dos operadores: 2*-3^2 ou 2*0.5-2i. Para esses, publica-se também <campo>@P com o
+-- valor entre parênteses, que \calcSolutionValue & cia. usam dentro dos argumentos dos comandos do
+-- pacote (\lns@P = @P em \lns@local). Fora deles (\fpeval, \num, \edef), vale o valor sem parênteses.
+function O.needs_parentheses(text)
+  return text:sub(1, 1) == "-" or text:find("i", 1, true) ~= nil
+end
+
 local function component_definitions(identifier, solution, define, undefine)
   local size = 0
   for i, v in ipairs(solution or {}) do
@@ -359,9 +367,9 @@ local function component_definitions(identifier, solution, define, undefine)
     if text and tre and tim then
       local r, theta = polar(re, im)
       local deg = O.raw(theta * 180 / pi)
-      define("Sol" .. i, text); define("Sol" .. i .. "Re", tre); define("Sol" .. i .. "Im", tim)
-      define("Sol" .. i .. "Abs", O.raw(r)); define("Sol" .. i .. "Arg", deg)
-      define("Sol" .. i .. "Argdeg", deg); define("Sol" .. i .. "Argrad", O.raw(theta))
+      define("Sol" .. i, text, true); define("Sol" .. i .. "Re", tre, true); define("Sol" .. i .. "Im", tim, true)
+      define("Sol" .. i .. "Abs", O.raw(r), true); define("Sol" .. i .. "Arg", deg, true)
+      define("Sol" .. i .. "Argdeg", deg, true); define("Sol" .. i .. "Argrad", O.raw(theta), true)
     else
       undefine(i)
     end
@@ -376,23 +384,32 @@ end
 function O.publish(identifier, result)
   if not (tex and tex.sprint) then return true end
   local defs = {}
-  local function define(field, value)
-    defs[#defs + 1] = "\\expandafter\\gdef\\csname " .. PREFIX .. identifier .. "@" .. field .. "\\endcsname{" .. value .. "}"
-  end
-  local function undefine(i)
-    for _, suffix in ipairs(SUFFIXES) do
-      defs[#defs + 1] = "\\global\\expandafter\\let\\csname " .. PREFIX .. identifier .. "@Sol" .. i .. suffix
-        .. "\\endcsname\\lns@undefined"
-    end
-  end
   local function undefine_field(field)
     defs[#defs + 1] = "\\global\\expandafter\\let\\csname " .. PREFIX .. identifier .. "@" .. field
       .. "\\endcsname\\lns@undefined"
   end
+  -- raw = true: valor cru encadeável; publica também <campo>@P (entre parênteses) ou o apaga
+  local function define(field, value, raw)
+    defs[#defs + 1] = "\\expandafter\\gdef\\csname " .. PREFIX .. identifier .. "@" .. field .. "\\endcsname{" .. value .. "}"
+    if raw then
+      if O.needs_parentheses(value) then
+        defs[#defs + 1] = "\\expandafter\\gdef\\csname " .. PREFIX .. identifier .. "@" .. field
+          .. "@P\\endcsname{(" .. value .. ")}"
+      else
+        undefine_field(field .. "@P")
+      end
+    end
+  end
+  local function undefine(i)
+    for _, suffix in ipairs(SUFFIXES) do
+      undefine_field("Sol" .. i .. suffix)
+      undefine_field("Sol" .. i .. suffix .. "@P")
+    end
+  end
   for _, pair in ipairs(scalar_fields(result)) do define(pair[1], pair[2]) end
   define("Size", string.format("%d", component_definitions(identifier, result.solution, define, undefine)))
   local det = det_raw(result)
-  if det then define("Det", det) else undefine_field("Det") end
+  if det then define("Det", det, true) else undefine_field("Det"); undefine_field("Det@P") end
   -- inversa: Inv<i>:<j> (valores crus); sobras de uma inversa maior publicada antes ficam indefinidas
   local inv, size = result.inverse, 0
   if inv then
@@ -400,13 +417,14 @@ function O.publish(identifier, result)
     for r = 1, size do
       for c = 1, size do
         local text = O.raw(inv[r][c])
-        if text then define("Inv" .. r .. ":" .. c, text) else undefine_field("Inv" .. r .. ":" .. c) end
+        if text then define("Inv" .. r .. ":" .. c, text, true)
+        else undefine_field("Inv" .. r .. ":" .. c); undefine_field("Inv" .. r .. ":" .. c .. "@P") end
       end
     end
   end
   for r = 1, inverse_sizes[identifier] or 0 do
     for c = 1, inverse_sizes[identifier] do
-      if r > size or c > size then undefine_field("Inv" .. r .. ":" .. c) end
+      if r > size or c > size then undefine_field("Inv" .. r .. ":" .. c); undefine_field("Inv" .. r .. ":" .. c .. "@P") end
     end
   end
   inverse_sizes[identifier] = size

@@ -9,6 +9,7 @@
 %%
 %% This work has the LPPL maintenance status `maintained'.
 %% The Current Maintainer of this work is Brenda Oliveira.
+%% Repository and issue tracker: https://github.com/brendabo1/luanumsolve
 %%
 %% This work consists of the files luanumsolve.sty, luanumsolve_bridge.lua,
 %% luanumsolve_input.lua, luanumsolve_output.lua, luanumsolve_direct_solvers.lua,
@@ -107,8 +108,11 @@
 % precisão, limiar de zero e estilo dos complexos (complex-format, angle-unit), nessa ordem
 \newcommand{\lns@display}{\lns@lstr{\lns@opt@precision},\lns@lstr{\lns@opt@zero},%
   \lns@lstr{\lns@opt@cformat},\lns@lstr{\lns@opt@angleunit}}
-% \lns@local{chaves}{código}: aplica as chaves só durante o código (os resultados são globais)
-\newcommand{\lns@local}[2]{\begingroup\SetKeys[luanumsolve]{#1}#2\endgroup}
+% \lns@local{chaves}{código}: aplica as chaves só durante o código (os resultados são globais).
+% Dentro dele, \lns@P = @P: um valor cru negativo ou complexo (\calcSolutionValue...) entra entre
+% parênteses, para que 2*\calcSolutionValue{z}{1} multiplique o número inteiro (2*(0.5-2i)).
+\def\lns@P{}
+\newcommand{\lns@local}[2]{\begingroup\def\lns@P{@P}\SetKeys[luanumsolve]{#1}#2\endgroup}
 
 % ---------------------------------------------------------------- resolver e calcular
 % \solveSystem[chaves]{id}{A}{b}: method (gauss, lu, cholesky, jacobi, gauss-seidel, sor, ssor),
@@ -241,16 +245,19 @@
 % double exato), prontos para entrada de outro cálculo, \fpeval, \num etc. Complexos saem como a+bi.
 % Valor indisponível -> \lns@na{id}{i} (protegido): no texto imprime N/D e avisa; dentro de outro
 % cálculo, o Lua o reconhece e recusa com mensagem que cita a origem.
-\newcommand{\lns@pick}[3]{%
-  \ifcsname lns@result@#1@Sol#2#3\endcsname
+% \lns@pickfield{id}{campo}{rótulo}: dentro de um comando do pacote, <campo>@P (entre parênteses)
+% se existir; senão o valor cru; senão \lns@na.
+\newcommand{\lns@pick}[3]{\lns@pickfield{#1}{Sol#2#3}{#2}}
+\newcommand{\lns@pickfield}[3]{%
+  \ifcsname lns@result@#1@#2\lns@P\endcsname
     \expandafter\@firstoftwo
   \else
     \expandafter\@secondoftwo
   \fi
-  {\csname lns@result@#1@Sol#2#3\endcsname}%
-  {\lns@na{#1}{#2}}%
+  {\csname lns@result@#1@#2\lns@P\endcsname}%
+  {\lns@pickplain{#1}{#2}{#3}}%
 }
-\newcommand{\lns@pickfield}[3]{%
+\newcommand{\lns@pickplain}[3]{%
   \ifcsname lns@result@#1@#2\endcsname
     \expandafter\@firstoftwo
   \else

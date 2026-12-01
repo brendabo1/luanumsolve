@@ -122,6 +122,8 @@
 {\large Brenda Oliveira\par}
 \vspace{0.4cm}
 {\large Versão \lnsversion\ --- \lnsdate\par}
+\vspace{0.3cm}
+{\small\url{https://github.com/brendabo1/luanumsolve}\par}
 \vfill
 \begin{minipage}{0.82\linewidth}
 \small
@@ -192,7 +194,7 @@ resolvidos de modo correto e explicado.
 \end{itemize}
 
 \subsection{Arquivos}
-O pacote é formado pelo \code{luanumsolve.sty} e por dez módulos Lua
+O pacote é formado pelo \code{luanumsolve.sty} e por doze módulos Lua
 (\code{luanumsolve\_*.lua}), que precisam ficar juntos. Cada camada só depende das que estão
 abaixo dela:
 \begin{center}
@@ -205,16 +207,23 @@ Arquivo & Papel \\
 \code{luanumsolve\_bridge.lua} & ponto de entrada: executa cada cálculo e guarda os resultados \\
 \code{luanumsolve\_input.lua} & leitura de opções, matrizes, vetores e métodos \\
 \code{luanumsolve\_output.lua} & formatação e publicação dos resultados no \TeX \\
-\code{luanumsolve\_direct\_solvers.lua} & Gauss e LU \\
+\code{luanumsolve\_direct\_solvers.lua} & Gauss, LU e Cholesky; determinante e inversa \\
 \code{luanumsolve\_iterative\_solvers.lua} & Jacobi, Gauss-Seidel, SOR, SSOR \\
+\code{luanumsolve\_rank.lua} & classificação pelo posto (determinado, indeterminado, impossível) \\
 \code{luanumsolve\_equations.lua} & bisseção e Newton \\
-\code{luanumsolve\_complex\_systems.lua} & sistemas lineares complexos \\
+\code{luanumsolve\_complex\_systems.lua} & sistemas lineares complexos (métodos diretos) \\
+\code{luanumsolve\_complex\_iterative.lua} & métodos iterativos para sistemas complexos \\
 \code{luanumsolve\_expressions.lua} & leitura de expressões (\code{x\^{}2 = 2}, \code{3+2i}) \\
 \code{luanumsolve\_complex.lua} & aritmética complexa e funções elementares \\
 \code{luanumsolve\_utils.lua} & constantes, valores padrão e utilitários \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\subsection{Onde obter}
+Cada versão é publicada em \url{https://github.com/brendabo1/luanumsolve/releases}: baixe o
+\code{luanumsolve-}\meta{versão}\code{.zip} e extraia a pasta \code{luanumsolve}, que traz o
+\code{.sty}, os \code{.lua}, este manual e o \code{exemplo.tex}.
 
 \subsection{Onde colocar os arquivos}
 \begin{description}
@@ -699,9 +708,25 @@ Arredondado: $\num[round-mode=places,
 Encadeado: $\getSolutionList{b}$
 \end{exemplo}
 
-Como a matriz real só aceita números, contas com valores de outro cálculo devem ser feitas com
-\cs{fpeval}, como no lado direito de \code{b} acima; uma expressão como
-\code{\textbackslash calcSolutionValue\{a\}\{1\}*2} seria recusada com o código \cod{input}.
+\paragraph{Contas com valores encadeados.} Dentro dos argumentos e das chaves dos comandos do pacote,
+um valor encadeado pode entrar numa expressão: \code{2*\textbackslash calcSolutionValue\{a\}\{1\}},
+\code{x\^{}2 - \textbackslash calcSolutionValue\{a\}\{1\}} ou \code{interval=\{0, \textbackslash
+calcSolutionValue\{a\}\{2\}\}}. Ali, um valor \textbf{negativo ou complexo entra entre parênteses}, para
+que a conta trate o número inteiro: com $z = 0{,}5 - 2i$, \code{2*\textbackslash calcSolutionValue\{z\}\{1\}}
+vale $1 - 4i$, e não $2 \cdot 0{,}5 - 2i$; com $x = -3$, \code{x\^{}2} vale 9, e não $-9$. Fora dos
+comandos do pacote (em \cs{fpeval}, \cs{num} ou \cs{edef}), o valor sai sem parênteses, como o
+\pkg{siunitx} exige; ao escrever uma conta própria no \cs{fpeval}, use parênteses em volta dele:
+\code{\textbackslash fpeval\{(\textbackslash calcSolutionValue\{a\}\{1\})\^{}2\}}.
+
+\begin{exemplo}
+\solveSystem{zc}{1}{0.5-2i}
+\solveSystem{dz}{1}{2*\calcSolutionValue{zc}{1}}
+$2z = \getSolution{dz}$
+\end{exemplo}
+
+O valor é o do momento em que o cálculo foi feito: recalcular a origem depois não muda os cálculos
+que já a usaram, e usar uma origem ainda não calculada (ou apagada por \cs{clearResult}) é recusado
+com o código \cod{input}.
 
 \paragraph{Valor indisponível.} Se o cálculo de origem falhou, ou se o índice não existe,
 \cs{calcSolutionValue} imprime ``N/D'' no texto e registra um aviso. Dentro de outro cálculo, o pacote
@@ -1212,6 +1237,11 @@ Project Public License (LPPL), versão 1.3c ou posterior, disponível em
 \url{https://www.latex-project.org/lppl.txt}.
 
 \paragraph{Autoria.} Brenda Oliveira. Desenvolvido como trabalho de conclusão de curso.
+
+\paragraph{Repositório e problemas.} O código-fonte, as versões e o histórico de alterações estão em
+\url{https://github.com/brendabo1/luanumsolve}. Problemas e sugestões podem ser relatados em
+\url{https://github.com/brendabo1/luanumsolve/issues}; inclua um documento mínimo que reproduza o caso e a mensagem do
+\code{.log}.
 
 \printindex
 

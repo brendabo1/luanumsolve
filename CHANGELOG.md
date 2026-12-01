@@ -66,6 +66,9 @@ Primeira versão publicada.
   `\calcSolutionAbs`/`\calcSolutionArg`. Na entrada, `10∠30` (graus), `cis(θ)`, `deg` e o sufixo `°`.
 - Valor separado da exibição: `\calcSolutionValue`, `\calcSolutionRe` e `\calcSolutionIm` devolvem o valor com
   17 algarismos e são expansíveis, para encadear cálculos, `\fpeval` e `\num` do siunitx.
+- Dentro dos comandos do pacote, um valor encadeado negativo ou complexo entra entre parênteses,
+  para que uma expressão como `2*\calcSolutionValue{z}{1}` trate o número inteiro; em `\fpeval` e
+  `\num` o valor sai sem parênteses.
 - Falhas não interrompem a compilação: cada resultado tem um código de situação
   (`ok`, `illcond`, `singular`, `diverged`, `input`, ...), o texto mostra N/D e o motivo vai para
   o log. Valor indisponível usado como entrada é recusado citando a origem. `strict=true`

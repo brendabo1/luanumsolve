@@ -3,6 +3,15 @@
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-15
+
+Sem mudança nos comandos, nos cálculos nem nos resultados: a validação da versão 1.0 vale para esta.
+
+- Nome completo da autora (Brenda Barbosa de Oliveira) na licença, no manual, no README e nos cabeçalhos dos arquivos.
+- `tests/tex/test_artigo.tex` confere também as listagens do circuito de corrente alternada e do sistema massa-mola do artigo do TCC.
+- `validation/article_data.py` gera os dados dos gráficos do artigo; `docs/tcc/README.md` segue a numeração da versão
+  revisada.
+
 ## [1.0] - 2026-11-30
 
 Primeira versão publicada.

@@ -45,7 +45,7 @@ local E = require("luanumsolve_expressions")
 local In = require("luanumsolve_input")
 local O = require("luanumsolve_output")
 
-local api = {results = {}, systems = {}, version = "1.0"}
+local api = {results = {}, systems = {}, version = "1.0.1"}
 local finite, trim, valid_id = C.finite, C.trim, C.valid_id
 local max, abs = math.max, math.abs
 local warn, fatal = O.warn, O.fatal

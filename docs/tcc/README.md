@@ -15,30 +15,32 @@ O plano de validação, com a descrição e o critério de cada cenário (CT-01 
 [`../plano-testes.md`](../plano-testes.md); o resultado da última execução, caso a caso, em
 [`../relatorio-testes.md`](../relatorio-testes.md) e, com o código de cada cenário, em
 [`../relatorio-testes.pdf`](../relatorio-testes.pdf). As tabelas deste diretório (`tabelas/`) são
-geradas por `validation/report.py` e incluídas no artigo por `\input`: não devem ser editadas à mão.
+geradas por `validation/report.py` e `validation/article_data.py` (dados dos gráficos, `fig_*.dat`, e tabelas
+condensadas) e lidas pelo artigo: não devem ser editadas à mão. As tabelas marcadas com "relatório" não
+aparecem no artigo, que traz só o resultado principal.
 
-## Tabelas e resultados do artigo
+## Figuras, tabelas e resultados do artigo
 
-| No artigo | Cenários | Origem dos dados | Tabela gerada |
+| No artigo | Cenários | Origem dos dados | Arquivo gerado |
 |---|---|---|---|
-| Resumo da validação por grupo (Resultados, Tab. V) | CT-01 a CT-37 | `validation/results/*.json`, `report.py` | `tabelas/tab_resumo.tex` |
-| Correção: sysAlfa, sysBeta e malhas (Tab. VI) | CT-01 | idem | `tabelas/tab_correcao.tex` |
+| Síntese da validação por grupo (Resultados, Tab. IV) | CT-01 a CT-37 | `validation/results/*.json`, `report.py` | (texto; relatório: `tab_resumo.tex`) |
+| Correção: sysAlfa, sysBeta e malhas (Tab. V) | CT-01 | idem | `tabelas/tab_correcao_erro.tex` (relatório: `tab_correcao.tex`) |
 | 40 sistemas aleatórios de ordem 5 a 50 | CT-02 | idem | (texto; relatório) |
 | Vários lados direitos, Gauss igual à LU, escala por 2ᵏ | CT-03, CT-25 | `tests/unit/test_properties.lua` | (texto) |
-| Efeito do pivotamento parcial (Tab. VII) | CT-04, CT-05 | `validation/results/*.json` | `tabelas/tab_pivot.tex` |
+| Efeito do pivotamento parcial (Tab. VI) | CT-04, CT-05 | `validation/results/*.json` | `tabelas/tab_pivot.tex` |
 | Escalas extremas (equilíbrio) | CT-06 | idem | (texto; relatório) |
-| Matrizes de Hilbert, rcond e refinamento (Tab. VIII) | CT-08 | idem | `tabelas/tab_hilbert.tex` |
+| Matrizes de Hilbert, rcond e refinamento (Fig. 6) | CT-08 | idem | `tabelas/fig_hilbert_*.dat` (relatório: `tab_hilbert.tex`) |
 | Aviso de sensibilidade (Hilbert 11 e matriz quase singular) | CT-08, CT-10 | idem | (texto; relatório) |
-| Comparação com Octave e NumPy (Tab. IX) e concordância de diagnóstico (74 de 76) | CT-01 a CT-10 | idem | `tabelas/tab_comparacao.tex` |
-| Tempo de resolução por sistema e Cholesky contra LU | — | `bench/bench_artigo.lua` | (texto) |
-| Tempo de compilação, 15 rodadas (Tab. X) | CT-28 a CT-30 | `validation/tex/*.tex`, `validation/results/compile.json` | `tabelas/tab_compilacao.tex` |
-| Métodos iterativos, tridiagonal n = 20 (Tab. XI) | CT-11 | `validation/results/*.json` | `tabelas/tab_iterativos.tex` |
+| Comparação com Octave e NumPy (Fig. 7) e concordância de diagnóstico (74 de 76) | CT-01 a CT-10 | idem | `tabelas/fig_algarismos.dat` (relatório: `tab_comparacao.tex`) |
+| Tempo de resolução por sistema e Cholesky contra LU (Tab. VII) | — | `bench/bench_artigo.lua` | (texto) |
+| Tempo de compilação, 15 rodadas (Fig. 8) | CT-28 a CT-30 | `validation/tex/*.tex`, `validation/results/compile.json` | `tabelas/fig_compila_*.dat` (relatório: `tab_compilacao.tex`) |
+| Métodos iterativos, tridiagonal n = 20 (Tab. VIII) | CT-11 | `validation/results/*.json` | `tabelas/tab_iterativos.tex` |
 | Detecção de divergência e ω automático | CT-12, CT-13 | idem | (texto; relatório) |
-| Bisseção contra SciPy e Octave (Tab. XII) | CT-15 | idem | `tabelas/tab_equacoes.tex` |
+| Bisseção contra SciPy e Octave | CT-15 | idem | (texto; relatório: `tab_equacoes.tex`) |
 | Newton complexo e falhas das equações | CT-16, CT-17 | idem | (texto; relatório) |
-| Sistemas complexos mal condicionados (Tab. XIII) | CT-18 | idem | `tabelas/tab_complexos.tex` |
+| Sistemas complexos mal condicionados (Tab. IX) | CT-18 | idem | `tabelas/tab_complexos_resumo.tex` (relatório: `tab_complexos.tex`) |
 | Coerência real × complexo (bit a bit) | CT-19, CT-27 | `tests/unit/test_properties.lua` | (texto) |
-| Classificação, determinante, inversa, Cholesky, frações, derivada automática e forma polar (Tab. XIV) | CT-31 a CT-37 | `validation/results/*.json` | `tabelas/tab_recursos.tex` |
+| Classificação, determinante, inversa, Cholesky, frações, derivada automática e forma polar (Fig. 7 e texto) | CT-31 a CT-37 | `validation/results/*.json` | (texto; relatório: `tab_recursos.tex`) |
 | Encadeamento de cálculos e valor indisponível | CT-21, CT-22 | `tests/tex/test_chaining.tex` | (texto) |
 | Aplicações em engenharia: circuito CC, circuito CA com impedâncias e sistema massa-mola | CT-01 | `tests/tex/test_artigo.tex` | (texto) |
 

@@ -7,6 +7,7 @@
 # 5. suite de testes do pacote                    sh run_tests.sh  -> results/run_tests.txt
 # 6. impacto na compilacao (CT-28 a CT-30)       15 rodadas intercaladas dos documentos de validation/tex -> results/compile.json
 # 7. relatorio e tabelas do TCC                   python validation/report.py
+# 7b. dados dos graficos do artigo              python validation/article_data.py -> docs/tcc/tabelas/fig_*.dat
 # 8. relatorio explicativo em PDF, com o codigo   python validation/report_pdf.py -> docs/relatorio-testes.pdf
 # Variaveis: OCTAVE (caminho do octave-cli), PYTHON (interpretador), SKIP_COMPILE=1 (pula o passo 6).
 cd "$(dirname "$0")/.." || exit 1
@@ -64,4 +65,5 @@ if [ "$SKIP_COMPILE" != "1" ]; then
 fi
 
 echo "== 7. relatorio"; $PYTHON validation/report.py
+echo "== 7b. graficos do artigo"; $PYTHON validation/article_data.py
 echo "== 8. relatorio em PDF"; $PYTHON validation/report_pdf.py

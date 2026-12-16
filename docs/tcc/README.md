@@ -23,25 +23,27 @@ aparecem no artigo, que traz só o resultado principal.
 
 | No artigo | Cenários | Origem dos dados | Arquivo gerado |
 |---|---|---|---|
-| Síntese da validação por grupo (Resultados, Tab. IV) | CT-01 a CT-37 | `validation/results/*.json`, `report.py` | (texto; relatório: `tab_resumo.tex`) |
-| Correção: sysAlfa, sysBeta e malhas (Tab. V) | CT-01 | idem | `tabelas/tab_correcao_erro.tex` (relatório: `tab_correcao.tex`) |
+| Síntese da validação por grupo (Resultados, Tab. IX) | CT-01 a CT-37 | `validation/results/*.json`, `report.py` | (texto; relatório: `tab_resumo.tex`) |
+| Correção: sysAlfa, sysBeta e malhas (Tab. X) | CT-01 | idem | `tabelas/tab_correcao_erro.tex` (relatório: `tab_correcao.tex`) |
 | 40 sistemas aleatórios de ordem 5 a 50 | CT-02 | idem | (texto; relatório) |
 | Vários lados direitos, Gauss igual à LU, escala por 2ᵏ | CT-03, CT-25 | `tests/unit/test_properties.lua` | (texto) |
-| Efeito do pivotamento parcial (Tab. VI) | CT-04, CT-05 | `validation/results/*.json` | `tabelas/tab_pivot.tex` |
+| Efeito do pivotamento parcial (Tab. XI) | CT-04, CT-05 | `validation/results/*.json` | `tabelas/tab_pivot.tex` |
 | Escalas extremas (equilíbrio) | CT-06 | idem | (texto; relatório) |
+| Crescimento de Wilkinson e matrizes de Vandermonde | CT-07, CT-09 | idem | (texto; relatório) |
 | Matrizes de Hilbert, rcond e refinamento (Fig. 6) | CT-08 | idem | `tabelas/fig_hilbert_*.dat` (relatório: `tab_hilbert.tex`) |
 | Aviso de sensibilidade (Hilbert 11 e matriz quase singular) | CT-08, CT-10 | idem | (texto; relatório) |
 | Comparação com Octave e NumPy (Fig. 7) e concordância de diagnóstico (74 de 76) | CT-01 a CT-10 | idem | `tabelas/fig_algarismos.dat` (relatório: `tab_comparacao.tex`) |
-| Tempo de resolução por sistema e Cholesky contra LU (Tab. VII) | — | `bench/bench_artigo.lua` | (texto) |
+| Tempo de resolução por sistema e Cholesky contra LU (Tab. XII) | — | `bench/bench_artigo.lua` | (texto) |
 | Tempo de compilação, 15 rodadas (Fig. 8) | CT-28 a CT-30 | `validation/tex/*.tex`, `validation/results/compile.json` | `tabelas/fig_compila_*.dat` (relatório: `tab_compilacao.tex`) |
-| Métodos iterativos, tridiagonal n = 20 (Tab. VIII) | CT-11 | `validation/results/*.json` | `tabelas/tab_iterativos.tex` |
+| Métodos iterativos, tridiagonal n = 20 (Tab. XIII) | CT-11 | `validation/results/*.json` | `tabelas/tab_iterativos.tex` |
 | Detecção de divergência e ω automático | CT-12, CT-13 | idem | (texto; relatório) |
 | Bisseção contra SciPy e Octave | CT-15 | idem | (texto; relatório: `tab_equacoes.tex`) |
 | Newton complexo e falhas das equações | CT-16, CT-17 | idem | (texto; relatório) |
-| Sistemas complexos mal condicionados (Tab. IX) | CT-18 | idem | `tabelas/tab_complexos_resumo.tex` (relatório: `tab_complexos.tex`) |
+| Sistemas complexos mal condicionados (Tab. XIV) | CT-18 | idem | `tabelas/tab_complexos_resumo.tex` (relatório: `tab_complexos.tex`) |
 | Coerência real × complexo (bit a bit) | CT-19, CT-27 | `tests/unit/test_properties.lua` | (texto) |
 | Classificação, determinante, inversa, Cholesky, frações, derivada automática e forma polar (Fig. 7 e texto) | CT-31 a CT-37 | `validation/results/*.json` | (texto; relatório: `tab_recursos.tex`) |
 | Encadeamento de cálculos e valor indisponível | CT-21, CT-22 | `tests/tex/test_chaining.tex` | (texto) |
+| Ida e volta dos valores, entradas inválidas e uso com outros pacotes | CT-20, CT-23, CT-24 | `tests/unit/test_properties.lua`, `validation/results/*.json`, `tests/tex/test_ambiente.tex` | (texto; relatório) |
 | Aplicações em engenharia: circuito CC, circuito CA com impedâncias e sistema massa-mola | CT-01 | `tests/tex/test_artigo.tex` | (texto) |
 
 ## Listagens do artigo que executam o pacote
